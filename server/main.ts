@@ -11,6 +11,7 @@ import {
   saveDraconoid,
 } from "./draconoids";
 import { env } from "./env";
+import { askOpenMeteo } from "./places";
 import {
   readBrewers,
   readBrews,
@@ -44,6 +45,7 @@ const { app } = createApp({
     save: (account, fields) => saveDraconoid(pool, account, fields),
   },
   isAdmin: askAdminAccess(env.authUrl),
+  searchPlaces: askOpenMeteo,
   witchQuiz: askWitchQuiz(env.minigamesUrl),
   whoIs: askAccountService(env.authUrl),
 });

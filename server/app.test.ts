@@ -9,6 +9,7 @@ import type { Brewers } from "../src/realms/book-of-shadows/potion-brewing/brewi
 import type { Hall, HallEntry } from "../src/realms/court-of-draconia/api";
 import { createApp } from "./app";
 import type { DraconoidFields } from "./draconoids";
+import type { SearchPlaces } from "./places";
 import type { WhoIs } from "./session";
 import type { AskWitchQuiz } from "./witch-quiz";
 
@@ -181,12 +182,28 @@ const witchQuiz: AskWitchQuiz = (cookie) => {
   return Promise.resolve({ result, signedIn: Boolean(cookie) });
 };
 
+/** Stands in for Open-Meteo: it knows Kampot, and is down for "Offline". */
+const searchPlaces: SearchPlaces = (query) =>
+  Promise.resolve(
+    query === "Offline"
+      ? null
+      : [
+          {
+            lat: 10.61,
+            lon: 104.18,
+            name: `${query}, Cambodia`,
+            timeZone: "Asia/Phnom_Penh",
+          },
+        ]
+  );
+
 const { app } = createApp({
   appOrigin: ORIGIN,
   draconoids,
   // Ana is on Alma Housila's list in the account service's APP_ACCESS.
   isAdmin: (cookie) => Promise.resolve(cookie === "session=ana"),
   potions,
+  searchPlaces,
   whoIs,
   witchQuiz,
 });
@@ -579,6 +596,16 @@ const askWitchQuizAs = (cookie: string) =>
     headers: { cookie },
   });
 
+/** Asks for Cy's witch quiz result from `address`, behind one Cloudflare edge. */
+const askWitchQuizFrom = (address: string) =>
+  fetch(`http://${base}/api/book-of-shadows/witch-quiz`, {
+    headers: {
+      "cf-connecting-ip": address,
+      cookie: "session=cy",
+      "x-forwarded-for": "172.70.0.1",
+    },
+  });
+
 describe("/api/book-of-shadows/witch-quiz", () => {
   it("passes on the witch type Mini Games keeps for the visitor", async () => {
     expect(await bodyOf(askWitchQuizAs("session=ben"))).toMatchObject({
@@ -597,5 +624,76 @@ describe("/api/book-of-shadows/witch-quiz", () => {
 
   it("says so when Mini Games can't be reached", async () => {
     expect(await statusOf(askWitchQuizAs("session=down"))).toBe(502);
+  });
+
+  it("asks Mini Games at most 20 times a minute for one visitor, by Cloudflare's address", async () => {
+    for (let ask = 0; ask < 20; ask += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- one after another, as a visitor would
+      expect(await statusOf(askWitchQuizFrom("203.0.113.20"))).toBe(200);
+    }
+
+    expect(await statusOf(askWitchQuizFrom("203.0.113.20"))).toBe(429);
+    // Another visitor behind the same Cloudflare edge is still let through.
+    expect(await statusOf(askWitchQuizFrom("203.0.113.21"))).toBe(200);
+  });
+});
+
+/** A birthplace search for `query`, from `origin` and `address`. */
+const searchTowns = (
+  query: string | number,
+  { address = "203.0.113.30", origin = ORIGIN } = {}
+) =>
+  fetch(`http://${base}/api/book-of-shadows/places`, {
+    body: JSON.stringify({ query }),
+    headers: {
+      "cf-connecting-ip": address,
+      "content-type": "application/json",
+      origin,
+    },
+    method: "POST",
+  });
+
+describe("/api/book-of-shadows/places", () => {
+  it("finds towns for the site's own page, signed in or not", async () => {
+    expect(await bodyOf(searchTowns(" Kampot "))).toEqual({
+      places: [
+        {
+          lat: 10.61,
+          lon: 104.18,
+          name: "Kampot, Cambodia",
+          timeZone: "Asia/Phnom_Penh",
+        },
+      ],
+    });
+  });
+
+  it("refuses other origins, and searches that are not one", async () => {
+    expect(
+      await statusOf(searchTowns("Kampot", { origin: "https://evil.example" }))
+    ).toBe(403);
+    expect(await statusOf(searchTowns("K"))).toBe(400);
+    expect(await statusOf(searchTowns("K".repeat(101)))).toBe(400);
+    expect(await statusOf(searchTowns(42))).toBe(400);
+  });
+
+  it("says so when Open-Meteo can't be reached", async () => {
+    expect(await statusOf(searchTowns("Offline"))).toBe(502);
+  });
+
+  it("lets one visitor search 30 times a minute", async () => {
+    const allowed = await Promise.all(
+      Array.from({ length: 30 }, () =>
+        statusOf(searchTowns("Kep", { address: "203.0.113.31" }))
+      )
+    );
+
+    expect(allowed.every((status) => status === 200)).toBe(true);
+
+    expect(
+      await statusOf(searchTowns("Kep", { address: "203.0.113.31" }))
+    ).toBe(429);
+    expect(
+      await statusOf(searchTowns("Kep", { address: "203.0.113.32" }))
+    ).toBe(200);
   });
 });
