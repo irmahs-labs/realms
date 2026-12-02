@@ -19,6 +19,8 @@
     "db:reset": "docker compose down -v db && npm run db:up"
   },
   "dependencies": {
+    "@fontsource/fredoka": "^5.3.0",
+    "@fontsource/nunito-sans": "^5.3.0",
     "@hono/node-server": "^2.1.8",
     "@thyrith/momentkh": "^3.0.3",
     "astronomy-engine": "^2.1.19",

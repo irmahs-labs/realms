@@ -2,70 +2,48 @@ import * as z from "zod/mini";
 
 import { fetchParsed } from "../../lib/fetch-parsed";
 import type { Place } from "./places";
-import { isTimeZone } from "./time";
 
 /**
- * Any town on the Earth, from Open-Meteo's free geocoding (GeoNames' data,
- * no key, open to any site): its coordinates and its time zone, so nobody
- * has to type them in. Only what is typed in the birthplace field is sent,
- * never the birth date.
+ * Any other town on the Earth is asked of this site's server, which asks
+ * Open-Meteo (server/places.ts): the browser never reaches Open-Meteo
+ * itself. Only what is typed in the birthplace field is sent, in the body
+ * rather than the address, and never the birth date.
  */
-const ENDPOINT = "https://geocoding-api.open-meteo.com/v1/search";
+export const PLACES_PATH = "/api/book-of-shadows/places";
 
-export const answerSchema = z.object({
-  results: z.optional(
-    z.array(
-      z.object({
-        admin1: z.optional(z.string()),
-        country: z.optional(z.string()),
-        latitude: z.number(),
-        longitude: z.number(),
-        name: z.string(),
-        timezone: z.optional(z.string()),
-      })
-    )
+/** Longer than any town's name; more is refused. */
+export const MAX_QUERY_LENGTH = 100;
+
+export const placeRequest = z.object({
+  query: z.string().check(z.minLength(2), z.maxLength(MAX_QUERY_LENGTH)),
+});
+
+export const placeAnswer = z.object({
+  places: z.array(
+    z.object({
+      lat: z.number(),
+      lon: z.number(),
+      name: z.string(),
+      timeZone: z.string(),
+    })
   ),
 });
 
-export type GeocodingAnswer = z.infer<typeof answerSchema>;
-
-/**
- * The places in an answer, named "Kampot, Kampot, Cambodia" → "Kampot,
- * Cambodia": the region only where it adds something. Any without a time
- * zone the browser knows are left out.
- */
-export const placesIn = (answer: GeocodingAnswer): Place[] =>
-  (answer.results ?? []).flatMap((result) => {
-    const timeZone = result.timezone ?? "";
-
-    if (!isTimeZone(timeZone)) {
-      return [];
-    }
-
-    const parts = [
-      result.name,
-      result.admin1 === result.name ? undefined : result.admin1,
-      result.country,
-    ].filter((part) => part !== undefined && part !== "");
-
-    return [
-      {
-        lat: Math.round(result.latitude * 100) / 100,
-        lon: Math.round(result.longitude * 100) / 100,
-        name: parts.join(", "),
-        timeZone,
-      },
-    ];
-  });
+export type PlaceAnswer = z.infer<typeof placeAnswer>;
 
 /** Towns matching `query`, or null when the search cannot be had. */
 export const searchPlaces = async (
   query: string,
   signal: AbortSignal
 ): Promise<Place[] | null> => {
-  const url = `${ENDPOINT}?name=${encodeURIComponent(query.trim())}&count=8&language=en&format=json`;
+  const answer = await fetchParsed(PLACES_PATH, placeAnswer, {
+    body: JSON.stringify({
+      query: query.trim().slice(0, MAX_QUERY_LENGTH),
+    }),
+    headers: { "content-type": "application/json" },
+    method: "POST",
+    signal,
+  });
 
-  const answer = await fetchParsed(url, answerSchema, { signal });
-
-  return answer ? placesIn(answer) : null;
+  return answer?.places ?? null;
 };

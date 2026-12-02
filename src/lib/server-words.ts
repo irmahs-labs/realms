@@ -7,6 +7,23 @@ import type { Language } from "./language";
  */
 const FRENCH = new Map([
   [
+    "Too many asks. Try again in a minute.",
+    "Trop de demandes. Réessayez dans une minute.",
+  ],
+  [
+    "Towns are only searched from the site itself.",
+    "Les villes ne sont cherchées que depuis le site lui-même.",
+  ],
+  [
+    "Too many searches. Try again in a minute.",
+    "Trop de recherches. Réessayez dans une minute.",
+  ],
+  ["That search was not understood.", "Cette recherche n’a pas été comprise."],
+  [
+    "Towns can't be searched right now.",
+    "Les villes ne peuvent pas être cherchées pour l’instant.",
+  ],
+  [
     "Brews are only taken from the site itself.",
     "Les préparations ne sont acceptées que depuis le site lui-même.",
   ],

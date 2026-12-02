@@ -1,5 +1,7 @@
 import { Hono } from "hono";
 
+import { placeRequest } from "../src/realms/book-of-shadows/place-search";
+import type { PlaceAnswer } from "../src/realms/book-of-shadows/place-search";
 import { brewRequest } from "../src/realms/book-of-shadows/potion-brewing/api";
 import type {
   Book,
@@ -25,8 +27,10 @@ import {
 } from "../src/realms/court-of-draconia/api";
 import type { Hall, HallEntry } from "../src/realms/court-of-draconia/api";
 import { isValidName, tidyName } from "../src/realms/court-of-draconia/rules";
+import { clientAddress } from "./client-address";
 import type { DraconoidFields } from "./draconoids";
 import { createLimiter } from "./limiter";
+import type { SearchPlaces } from "./places";
 import type { BrewLog, Recorded } from "./potions";
 import { shortName } from "./session";
 import type { IsAdmin, SessionAccount, WhoIs } from "./session";
@@ -54,6 +58,31 @@ const readCauldron = async (request: Request): Promise<Selection | null> => {
 
 /** Plenty for anyone making and remaking their draconoid; too few to flood the hall. */
 const SAVES_PER_MINUTE = 20;
+
+/**
+ * Birthplace searches a visitor may make a minute: the field asks once a
+ * pause in typing, so this is plenty, and keeps Open-Meteo's free service
+ * from being used through this server.
+ */
+const SEARCHES_PER_MINUTE = 30;
+
+/**
+ * Witch quiz results a visitor may ask for a minute: the profile asks once
+ * as it opens. Each one is a request to Mini Games, and from there to the
+ * account service.
+ */
+const QUIZ_ASKS_PER_MINUTE = 20;
+
+/** The text of a birthplace search, or null when it is not one. */
+const readPlaceQuery = async (request: Request): Promise<string | null> => {
+  try {
+    const parsed = placeRequest.safeParse(await request.json());
+
+    return parsed.success ? parsed.data.query.trim() || null : null;
+  } catch {
+    return null;
+  }
+};
 
 /** A draconoid's number in the hall, as the database has it: a bigint. */
 const DRACONOID_ID = /^\d{1,18}$/u;
@@ -110,6 +139,8 @@ interface AppOptions {
   };
   /** The visitor's witch quiz result, asked of Mini Games with their cookie. */
   witchQuiz: AskWitchQuiz;
+  /** Towns for the birthplace field, asked of Open-Meteo by this server. */
+  searchPlaces: SearchPlaces;
   /** Whether a visitor may take draconoids down, from their cookie. */
   isAdmin: IsAdmin;
   /** The site's own origin; brews and saves from any other are refused. */
@@ -128,12 +159,24 @@ export const createApp = ({
   potions,
   draconoids,
   witchQuiz,
+  searchPlaces,
   isAdmin,
   appOrigin,
 }: AppOptions) => {
   const app = new Hono();
   const brews = createLimiter({ max: BREWS_PER_MINUTE, windowMs: 60_000 });
   const saves = createLimiter({ max: SAVES_PER_MINUTE, windowMs: 60_000 });
+
+  // Signed in or not, so these count by the visitor's address.
+  const searches = createLimiter({
+    max: SEARCHES_PER_MINUTE,
+    windowMs: 60_000,
+  });
+
+  const quizAsks = createLimiter({
+    max: QUIZ_ASKS_PER_MINUTE,
+    windowMs: 60_000,
+  });
 
   app.get("/healthz", (c) => c.text("ok"));
 
@@ -307,6 +350,10 @@ export const createApp = ({
   // The visitor's witch quiz result for the Book of Shadows' profile, asked
   // of Mini Games with their cookie: the quiz and its results live there.
   app.get("/api/book-of-shadows/witch-quiz", async (c) => {
+    if (!quizAsks.allow(clientAddress(c.req.raw.headers))) {
+      return c.text("Too many asks. Try again in a minute.", 429);
+    }
+
     const answer = await witchQuiz(c.req.header("cookie"));
 
     if (!answer) {
@@ -314,6 +361,32 @@ export const createApp = ({
     }
 
     return c.json(answer);
+  });
+
+  // Towns for the birthplace field, asked of Open-Meteo from here so the
+  // visitor's browser never reaches it. Only the site's own page asks.
+  app.post("/api/book-of-shadows/places", async (c) => {
+    if (c.req.header("origin") !== appOrigin) {
+      return c.text("Towns are only searched from the site itself.", 403);
+    }
+
+    if (!searches.allow(clientAddress(c.req.raw.headers))) {
+      return c.text("Too many searches. Try again in a minute.", 429);
+    }
+
+    const query = await readPlaceQuery(c.req.raw);
+
+    if (!query) {
+      return c.text("That search was not understood.", 400);
+    }
+
+    const places = await searchPlaces(query);
+
+    if (!places) {
+      return c.text("Towns can't be searched right now.", 502);
+    }
+
+    return c.json({ places } satisfies PlaceAnswer);
   });
 
   // The hall: everyone's draconoids, signed in or not, and the asker's own.
