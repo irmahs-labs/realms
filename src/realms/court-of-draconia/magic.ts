@@ -61,8 +61,8 @@ export interface AffinityInfo {
 export const AFFINITY_INFO: Readonly<Record<Affinity, AffinityInfo>> = {
   dark: {
     about: w(
-      "Moves inward: depth, density, what is hidden. Not evil, just an affinity.",
-      "Va vers l’intérieur : la profondeur, la densité, ce qui est caché. Pas le mal, juste une affinité."
+      "Moves inward: depth, density, what is hidden.",
+      "Va vers l’intérieur : la profondeur, la densité, ce qui est caché."
     ),
     colour: "#16130f",
     name: w("Dark", "Ombre"),
@@ -70,8 +70,8 @@ export const AFFINITY_INFO: Readonly<Record<Affinity, AffinityInfo>> = {
   },
   light: {
     about: w(
-      "Moves outward: growth, release, radiance. Not good, just an affinity.",
-      "Va vers l’extérieur : la croissance, la libération, le rayonnement. Pas le bien, juste une affinité."
+      "Moves outward: growth, release, radiance.",
+      "Va vers l’extérieur : la croissance, la libération, le rayonnement."
     ),
     colour: "#fffaf0",
     name: w("Light", "Lumière"),
