@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 import { useLanguage } from "../../lib/language";
-import { GLYPH_PATHS } from "./glyphs";
+import { GLYPH_PATHS, YIN_YANG_DOT } from "./glyphs";
 import type { Glyph } from "./glyphs";
 import { AFFINITY_INFO, ELEMENT_INFO, TIER_INFO, bentElement } from "./magic";
 import type { Affinity, Element, Tier } from "./rules";
@@ -12,6 +12,7 @@ import type { Affinity, Element, Tier } from "./rules";
  * the trim. Its colours are artwork, the same in both themes.
  */
 const INK = "#16130f";
+const LIGHT = "#fffaf0";
 
 /** The badge's outline: a hexagon standing on a point. */
 const HEX = "M48 3 87 25.5v45L48 93 9 70.5v-45z";
@@ -26,6 +27,8 @@ interface SealProps {
   size?: number;
   /** Read out in place of the picture; none when the words beside it say it all. */
   label?: string;
+  /** The glyph's edge, when the body is as dark as the glyph. */
+  edge?: string;
 }
 
 const Seal = ({
@@ -35,6 +38,7 @@ const Seal = ({
   tier,
   size = 72,
   label,
+  edge: edgeColour,
 }: SealProps) => {
   // React's ids hold colons, which a url(#…) reference can't.
   const shimmer = `shimmer${useId().replaceAll(/[^\w-]/gu, "")}`;
@@ -43,7 +47,11 @@ const Seal = ({
     tier === "multichrome" ? `url(#${shimmer})` : TIER_INFO[tier].colour;
 
   // A pale glyph gets a dark edge, so it shows on yellow air too.
-  const edge = glyphFill === INK ? "none" : INK;
+  const edge = edgeColour ?? (glyphFill === INK ? "none" : INK);
+
+  // Light and dark each hold a dot of the other's colour
+  const dot =
+    glyph === "light" || glyph === "dark" ? YIN_YANG_DOT[glyph] : null;
 
   return (
     <svg
@@ -78,6 +86,14 @@ const Seal = ({
           strokeLinejoin="round"
         />
       ))}
+      {dot ? (
+        <circle
+          cx={dot.x}
+          cy={dot.y}
+          r={dot.r}
+          fill={glyph === "light" ? INK : LIGHT}
+        />
+      ) : null}
     </svg>
   );
 };
@@ -119,7 +135,8 @@ export const Emblem = ({
 
 /**
  * A Court member's seal, at the highest tier: an element's colour for the
- * four seasonal rulers, and light or dark itself for the queen and king.
+ * four seasonal rulers, and a half of the yin and yang, light or dark, for
+ * the queen and king.
  */
 export const CourtSeal = ({
   wields,
@@ -131,9 +148,9 @@ export const CourtSeal = ({
   if (wields === "light") {
     return (
       <Seal
-        fill="#fffaf0"
-        glyph="sun"
-        glyphFill="#d6ae36"
+        fill={LIGHT}
+        glyph="light"
+        glyphFill={LIGHT}
         tier="multichrome"
         size={size}
       />
@@ -144,8 +161,9 @@ export const CourtSeal = ({
     return (
       <Seal
         fill={INK}
-        glyph="crescent"
-        glyphFill="#fffaf0"
+        glyph="dark"
+        glyphFill={INK}
+        edge={LIGHT}
         tier="multichrome"
         size={size}
       />
@@ -156,7 +174,7 @@ export const CourtSeal = ({
     <Seal
       fill={ELEMENT_INFO[wields].colour}
       glyph={wields}
-      glyphFill="#fffaf0"
+      glyphFill={LIGHT}
       tier="multichrome"
       size={size}
     />

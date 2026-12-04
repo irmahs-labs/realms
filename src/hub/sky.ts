@@ -2,7 +2,12 @@ import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 
 import type { Theme } from "../lib/theme";
-import { GLYPH_PATHS } from "../realms/court-of-draconia/glyphs";
+import {
+  GLYPH_PATHS,
+  YIN_YANG_DOT,
+  windSpiral,
+} from "../realms/court-of-draconia/glyphs";
+import type { Affinity } from "../realms/court-of-draconia/rules";
 import type { Construction, Island, IslandKind } from "./islands";
 import { wrap } from "./islands";
 
@@ -138,9 +143,15 @@ const GLYPH_DEPTH = 8;
 /** How long light and dark take to wind up out of the mountain, in seconds. */
 const HELIX_RISE = 2.4;
 
-/** An emblem's glyph, raised from its flat outline and centred. */
-const glyph = (glyphName: "earth" | "fire" | "water") => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg">${GLYPH_PATHS[glyphName]
+/** The light and dark halves are a little smaller than the elements. */
+const YIN_YANG_SCALE = 0.008;
+
+/**
+ * An emblem's glyph, raised from its flat outline, around the middle of the
+ * emblems' grid so it turns on the spot.
+ */
+const raise = (paths: readonly string[], depth = GLYPH_DEPTH) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg">${paths
     .map((d) => `<path d="${d}"/>`)
     .join("")}</svg>`;
 
@@ -150,81 +161,11 @@ const glyph = (glyphName: "earth" | "fire" | "water") => {
 
   const geometry = new THREE.ExtrudeGeometry(outlines, {
     bevelEnabled: false,
-    curveSegments: 10,
-    depth: GLYPH_DEPTH,
+    curveSegments: 12,
+    depth,
   });
 
-  geometry.center();
-
-  return geometry;
-};
-
-/**
- * The wind, a spiral widening as it unwinds, on the emblems' grid around
- * (0, 0). `grow` thickens it all round, for its outline.
- */
-const windSpiral = (grow: number) => {
-  const outer: THREE.Vector2[] = [];
-  const inner: THREE.Vector2[] = [];
-
-  for (let i = 0; i <= 80; i += 1) {
-    const t = i / 80;
-    const r = 4 + 20 * t;
-    const half = 1.5 + 3.5 * t + grow;
-    const a = t * Math.PI * 3.2;
-
-    outer.push(
-      new THREE.Vector2(Math.cos(a) * (r + half), Math.sin(a) * (r + half))
-    );
-    inner.push(
-      new THREE.Vector2(
-        Math.cos(a) * Math.max(0.5, r - half),
-        Math.sin(a) * Math.max(0.5, r - half)
-      )
-    );
-  }
-
-  const depth = GLYPH_DEPTH + grow;
-
-  const geometry = new THREE.ExtrudeGeometry(
-    new THREE.Shape([...outer, ...inner.toReversed()]),
-    { bevelEnabled: false, depth }
-  );
-
-  geometry.translate(0, 0, -depth / 2);
-
-  return geometry;
-};
-
-/**
- * Half a yin and yang, its head at the bottom, holding a dot of the other
- * colour: a round left side, the head bulging right below, the other half's
- * head cut away above.
- */
-const YIN_YANG_R = 0.2;
-const YIN_YANG_DEPTH = 0.06;
-
-const yinYangGeometry = () => {
-  const r = YIN_YANG_R;
-  const fish = new THREE.Shape();
-
-  fish.moveTo(0, r);
-  fish.absarc(0, 0, r, Math.PI / 2, (Math.PI * 3) / 2, false);
-  fish.absarc(0, -r / 2, r / 2, -Math.PI / 2, Math.PI / 2, false);
-  fish.absarc(0, r / 2, r / 2, -Math.PI / 2, Math.PI / 2, true);
-
-  const hole = new THREE.Path();
-
-  hole.absarc(0, -r / 2, r / 6, 0, Math.PI * 2, true);
-  fish.holes.push(hole);
-
-  const geometry = new THREE.ExtrudeGeometry(fish, {
-    bevelEnabled: false,
-    curveSegments: 16,
-    depth: YIN_YANG_DEPTH,
-  });
-
-  geometry.translate(0, 0, -YIN_YANG_DEPTH / 2);
+  geometry.translate(-48, -48, -depth / 2);
 
   return geometry;
 };
@@ -396,25 +337,37 @@ export const createSky = (
 
   // ---- what lives on each island ----
 
-  /** One half of the yin and yang, standing on its own; the dark half is turned over. */
-  const yinYangHalf = (parent: THREE.Object3D, color: number, dot: number) => {
+  /** A glyph's mesh, the right way up: the emblems' 96 grid points down. */
+  const upright = (parent: THREE.Object3D, scale: number) => {
+    const drawn = group(parent);
+
+    drawn.scale.set(scale, -scale, scale);
+
+    return drawn;
+  };
+
+  /** One half of the yin and yang, holding a dot of the other's colour. */
+  const yinYangHalf = (parent: THREE.Object3D, affinity: Affinity) => {
     const half = group(parent);
-    const turned = group(half);
+    const drawn = upright(half, YIN_YANG_SCALE);
+    const { r, x, y } = YIN_YANG_DOT[affinity];
 
-    if (color === DARK) {
-      turned.rotation.z = Math.PI;
-    }
-
-    mesh(yinYangGeometry(), color, [0, 0, 0], turned, 1.08);
-
-    const seed = mesh(
-      tube(YIN_YANG_R / 6, YIN_YANG_R / 6, YIN_YANG_DEPTH + 0.004, 16),
-      dot,
-      [0, -YIN_YANG_R / 2, 0],
-      turned
+    mesh(
+      raise(GLYPH_PATHS[affinity]),
+      affinity === "light" ? LIGHT : DARK,
+      [0, 0, 0],
+      drawn,
+      1.08
     );
 
-    seed.rotation.x = Math.PI / 2;
+    const dot = mesh(
+      tube(r, r, GLYPH_DEPTH + 0.6, 16),
+      affinity === "light" ? DARK : LIGHT,
+      [x - 48, y - 48, 0],
+      drawn
+    );
+
+    dot.rotation.x = Math.PI / 2;
     half.scale.setScalar(0.001);
 
     return half;
@@ -435,21 +388,23 @@ export const createSky = (
     mesh(cone(0.15, 0.4, 5), 0x3b_4a_42, [-1.3, 0.2, 0.8], land, 1.08);
 
     // The four elements circle the mountain when it wakes, drawn as the
-    // Court's emblems draw them, but with a spiral for the wind.
+    // Court's emblems draw them.
     const elements = (["earth", "fire", "water", "air"] as const).map(
       (element) => {
         const holder = group(land);
-        // The emblems' 96 grid points down; the sky's y points up
-        const drawn = group(holder);
-
-        drawn.scale.set(GLYPH_SCALE, -GLYPH_SCALE, GLYPH_SCALE);
+        const drawn = upright(holder, GLYPH_SCALE);
 
         if (element === "air") {
-          mesh(windSpiral(4.5), outline, [0, 0, 0], drawn);
-          mesh(windSpiral(0), ELEMENT_COLOURS.air, [0, 0, 0], drawn);
+          mesh(
+            raise([windSpiral(1.5)], GLYPH_DEPTH + 1.5),
+            outline,
+            [0, 0, 0],
+            drawn
+          );
+          mesh(raise(GLYPH_PATHS.air), ELEMENT_COLOURS.air, [0, 0, 0], drawn);
         } else {
           mesh(
-            glyph(element),
+            raise(GLYPH_PATHS[element]),
             ELEMENT_COLOURS[element],
             [0, 0, 0],
             drawn,
@@ -476,10 +431,7 @@ export const createSky = (
 
     // Light and dark, as the two halves of a yin and yang: they wind out of
     // the mountain like a strand of DNA, then circle above the elements.
-    const halves = [
-      yinYangHalf(land, LIGHT, DARK),
-      yinYangHalf(land, DARK, LIGHT),
-    ];
+    const halves = [yinYangHalf(land, "light"), yinYangHalf(land, "dark")];
 
     let since = -1;
 
