@@ -18,7 +18,7 @@ const COPY = {
       ["Element", "the form your magic takes: earth, water, fire or air."],
       [
         "Affinity",
-        "light moves outward (growth, release, radiance), dark inward (depth, density, what is hidden). Not good or evil, just a leaning; every light power has a mirrored dark one.",
+        "light moves outward (growth, release, radiance), dark inward (depth, density, what is hidden). Every light power has a mirrored dark one.",
       ],
       [
         "Role",
@@ -49,7 +49,7 @@ const COPY = {
       ["Élément", "la forme que prend votre magie : terre, eau, feu ou air."],
       [
         "Affinité",
-        "la lumière va vers l’extérieur (croissance, libération, rayonnement), l’ombre vers l’intérieur (profondeur, densité, ce qui est caché). Ni le bien ni le mal, juste un penchant ; chaque pouvoir de lumière a son reflet d’ombre.",
+        "la lumière va vers l’extérieur (croissance, libération, rayonnement), l’ombre vers l’intérieur (profondeur, densité, ce qui est caché). Chaque pouvoir de lumière a son reflet d’ombre.",
       ],
       [
         "Rôle",

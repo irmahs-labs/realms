@@ -27,8 +27,6 @@ interface SealProps {
   size?: number;
   /** Read out in place of the picture; none when the words beside it say it all. */
   label?: string;
-  /** The glyph's edge, when the body is as dark as the glyph. */
-  edge?: string;
 }
 
 const Seal = ({
@@ -38,7 +36,6 @@ const Seal = ({
   tier,
   size = 72,
   label,
-  edge: edgeColour,
 }: SealProps) => {
   // React's ids hold colons, which a url(#…) reference can't.
   const shimmer = `shimmer${useId().replaceAll(/[^\w-]/gu, "")}`;
@@ -47,7 +44,7 @@ const Seal = ({
     tier === "multichrome" ? `url(#${shimmer})` : TIER_INFO[tier].colour;
 
   // A pale glyph gets a dark edge, so it shows on yellow air too.
-  const edge = edgeColour ?? (glyphFill === INK ? "none" : INK);
+  const edge = glyphFill === INK ? "none" : INK;
 
   // Light and dark each hold a dot of the other's colour
   const dot =
@@ -135,8 +132,8 @@ export const Emblem = ({
 
 /**
  * A Court member's seal, at the highest tier: an element's colour for the
- * four seasonal rulers, and a half of the yin and yang, light or dark, for
- * the queen and king.
+ * four seasonal rulers, and a half of the yin and yang for the queen and
+ * king: light on a dark body, dark on a light one.
  */
 export const CourtSeal = ({
   wields,
@@ -145,10 +142,12 @@ export const CourtSeal = ({
   wields: Element | Affinity;
   size?: number;
 }) => {
+  // Each half sits on the other's colour, so it stands out: light on dark,
+  // dark on light.
   if (wields === "light") {
     return (
       <Seal
-        fill={LIGHT}
+        fill={INK}
         glyph="light"
         glyphFill={LIGHT}
         tier="multichrome"
@@ -160,10 +159,9 @@ export const CourtSeal = ({
   if (wields === "dark") {
     return (
       <Seal
-        fill={INK}
+        fill={LIGHT}
         glyph="dark"
         glyphFill={INK}
-        edge={LIGHT}
         tier="multichrome"
         size={size}
       />
