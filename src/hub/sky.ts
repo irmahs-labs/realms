@@ -1,6 +1,8 @@
 import * as THREE from "three";
+import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 
 import type { Theme } from "../lib/theme";
+import { GLYPH_PATHS } from "../realms/court-of-draconia/glyphs";
 import type { Construction, Island, IslandKind } from "./islands";
 import { wrap } from "./islands";
 
@@ -115,6 +117,117 @@ const PUFFS = [
   [0.2, 0.3, -0.05, 0.42],
   [-0.15, 0.25, 0.1, 0.38],
 ] as const;
+
+// ---- the Court's symbols ----
+
+/** The Court's element colours, as its emblems paint them (magic.ts). */
+const ELEMENT_COLOURS = {
+  air: 0xe0_a7_2c,
+  earth: 0x4b_7d_2a,
+  fire: 0xb5_37_2f,
+  water: 0x2f_68_b3,
+} as const;
+
+const LIGHT = 0xff_fa_f0;
+const DARK = 0x16_13_0f;
+
+/** From the emblems' 96 grid to the sky, and how thick the symbols are on it. */
+const GLYPH_SCALE = 0.013;
+const GLYPH_DEPTH = 8;
+
+/** How long light and dark take to wind up out of the mountain, in seconds. */
+const HELIX_RISE = 2.4;
+
+/** An emblem's glyph, raised from its flat outline and centred. */
+const glyph = (glyphName: "earth" | "fire" | "water") => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg">${GLYPH_PATHS[glyphName]
+    .map((d) => `<path d="${d}"/>`)
+    .join("")}</svg>`;
+
+  const outlines = new SVGLoader()
+    .parse(svg)
+    .paths.flatMap((path) => SVGLoader.createShapes(path));
+
+  const geometry = new THREE.ExtrudeGeometry(outlines, {
+    bevelEnabled: false,
+    curveSegments: 10,
+    depth: GLYPH_DEPTH,
+  });
+
+  geometry.center();
+
+  return geometry;
+};
+
+/**
+ * The wind, a spiral widening as it unwinds, on the emblems' grid around
+ * (0, 0). `grow` thickens it all round, for its outline.
+ */
+const windSpiral = (grow: number) => {
+  const outer: THREE.Vector2[] = [];
+  const inner: THREE.Vector2[] = [];
+
+  for (let i = 0; i <= 80; i += 1) {
+    const t = i / 80;
+    const r = 4 + 20 * t;
+    const half = 1.5 + 3.5 * t + grow;
+    const a = t * Math.PI * 3.2;
+
+    outer.push(
+      new THREE.Vector2(Math.cos(a) * (r + half), Math.sin(a) * (r + half))
+    );
+    inner.push(
+      new THREE.Vector2(
+        Math.cos(a) * Math.max(0.5, r - half),
+        Math.sin(a) * Math.max(0.5, r - half)
+      )
+    );
+  }
+
+  const depth = GLYPH_DEPTH + grow;
+
+  const geometry = new THREE.ExtrudeGeometry(
+    new THREE.Shape([...outer, ...inner.toReversed()]),
+    { bevelEnabled: false, depth }
+  );
+
+  geometry.translate(0, 0, -depth / 2);
+
+  return geometry;
+};
+
+/**
+ * Half a yin and yang, its head at the bottom, holding a dot of the other
+ * colour: a round left side, the head bulging right below, the other half's
+ * head cut away above.
+ */
+const YIN_YANG_R = 0.2;
+const YIN_YANG_DEPTH = 0.06;
+
+const yinYangGeometry = () => {
+  const r = YIN_YANG_R;
+  const fish = new THREE.Shape();
+
+  fish.moveTo(0, r);
+  fish.absarc(0, 0, r, Math.PI / 2, (Math.PI * 3) / 2, false);
+  fish.absarc(0, -r / 2, r / 2, -Math.PI / 2, Math.PI / 2, false);
+  fish.absarc(0, r / 2, r / 2, -Math.PI / 2, Math.PI / 2, true);
+
+  const hole = new THREE.Path();
+
+  hole.absarc(0, -r / 2, r / 6, 0, Math.PI * 2, true);
+  fish.holes.push(hole);
+
+  const geometry = new THREE.ExtrudeGeometry(fish, {
+    bevelEnabled: false,
+    curveSegments: 16,
+    depth: YIN_YANG_DEPTH,
+  });
+
+  geometry.translate(0, 0, -YIN_YANG_DEPTH / 2);
+
+  return geometry;
+};
 
 /** Builds the sky in `canvas`, or returns null where WebGL isn't available. */
 export const createSky = (
@@ -283,6 +396,30 @@ export const createSky = (
 
   // ---- what lives on each island ----
 
+  /** One half of the yin and yang, standing on its own; the dark half is turned over. */
+  const yinYangHalf = (parent: THREE.Object3D, color: number, dot: number) => {
+    const half = group(parent);
+    const turned = group(half);
+
+    if (color === DARK) {
+      turned.rotation.z = Math.PI;
+    }
+
+    mesh(yinYangGeometry(), color, [0, 0, 0], turned, 1.08);
+
+    const seed = mesh(
+      tube(YIN_YANG_R / 6, YIN_YANG_R / 6, YIN_YANG_DEPTH + 0.004, 16),
+      dot,
+      [0, -YIN_YANG_R / 2, 0],
+      turned
+    );
+
+    seed.rotation.x = Math.PI / 2;
+    half.scale.setScalar(0.001);
+
+    return half;
+  };
+
   const draconia = (land: THREE.Group): Update => {
     mesh(cone(0.95, 1.9, 6), 0x5c_8f_48, [-0.4, 0.95, -0.5], land, 1.04);
     mesh(cone(0.36, 0.6, 6), 0xff_f3_cf, [-0.4, 1.6, -0.5], land);
@@ -297,67 +434,34 @@ export const createSky = (
     mesh(cone(0.15, 0.45, 5), 0x3b_4a_42, [1.4, 0.22, 0.6], land, 1.08);
     mesh(cone(0.15, 0.4, 5), 0x3b_4a_42, [-1.3, 0.2, 0.8], land, 1.08);
 
-    // The four elements, which rise and circle the mountain when it wakes.
-    const earth = group(land);
+    // The four elements circle the mountain when it wakes, drawn as the
+    // Court's emblems draw them, but with a spiral for the wind.
+    const elements = (["earth", "fire", "water", "air"] as const).map(
+      (element) => {
+        const holder = group(land);
+        // The emblems' 96 grid points down; the sky's y points up
+        const drawn = group(holder);
 
-    mesh(
-      new THREE.DodecahedronGeometry(0.28),
-      0x5c_8f_48,
-      [0, 0, 0],
-      earth,
-      1.1
+        drawn.scale.set(GLYPH_SCALE, -GLYPH_SCALE, GLYPH_SCALE);
+
+        if (element === "air") {
+          mesh(windSpiral(4.5), outline, [0, 0, 0], drawn);
+          mesh(windSpiral(0), ELEMENT_COLOURS.air, [0, 0, 0], drawn);
+        } else {
+          mesh(
+            glyph(element),
+            ELEMENT_COLOURS[element],
+            [0, 0, 0],
+            drawn,
+            1.08
+          );
+        }
+
+        holder.scale.setScalar(0.001);
+
+        return { drawn, holder };
+      }
     );
-    mesh(
-      new THREE.OctahedronGeometry(0.16),
-      0xaf_c5_84,
-      [0.18, 0.22, 0.05],
-      earth,
-      1.12
-    );
-    mesh(
-      new THREE.OctahedronGeometry(0.12),
-      0xaf_c5_84,
-      [-0.2, 0.18, 0],
-      earth,
-      1.12
-    );
-    const fire = group(land);
-
-    mesh(cone(0.26, 0.7, 7), 0xd9_78_6a, [0, 0, 0], fire, 1.08);
-    mesh(cone(0.17, 0.5, 7), 0xf2_d2_7a, [0, -0.04, 0.08], fire);
-    mesh(cone(0.09, 0.3, 6), 0xff_d9_68, [0, -0.08, 0.16], fire);
-    const water = group(land);
-
-    mesh(ball(0.24, 14, 10), 0x4a_7f_c0, [0, 0, 0], water, 1.08);
-    mesh(cone(0.17, 0.34, 14), 0x4a_7f_c0, [0, 0.27, 0], water, 1.08);
-    mesh(ball(0.06, 6, 4), 0xff_fd_f0, [-0.08, 0.08, 0.2], water);
-    const air = group(land);
-    const spiral: THREE.Vector3[] = [];
-
-    for (let i = 0; i <= 60; i += 1) {
-      const t = i / 60;
-      const r = 0.02 + 0.3 * t;
-      const a = t * Math.PI * 5;
-
-      spiral.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0));
-    }
-
-    const curve = new THREE.CatmullRomCurve3(spiral);
-
-    mesh(
-      new THREE.TubeGeometry(curve, 120, 0.035, 6),
-      0xff_f3_cf,
-      [0, 0, 0],
-      air
-    );
-    air.add(
-      new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.055, 6), outline)
-    );
-    const elements = [earth, fire, water, air];
-
-    for (const element of elements) {
-      element.scale.setScalar(0.001);
-    }
 
     const haloLook = flat(0xff_f3_cf, { opacity: 0, transparent: true });
 
@@ -370,26 +474,64 @@ export const createSky = (
 
     halo.rotation.x = Math.PI / 2;
 
+    // Light and dark, as the two halves of a yin and yang: they wind out of
+    // the mountain like a strand of DNA, then circle above the elements.
+    const halves = [
+      yinYangHalf(land, LIGHT, DARK),
+      yinYangHalf(land, DARK, LIGHT),
+    ];
+
+    let since = -1;
+
     return (awake, time) => {
-      for (const [i, element] of elements.entries()) {
+      for (const [i, { drawn, holder }] of elements.entries()) {
         const rise = ease(clamp01(awake * 1.6 - i * 0.2));
         const a = time * 0.6 + (i * Math.PI) / 2;
 
-        element.position.set(
+        holder.position.set(
           0.1 + Math.cos(a) * 1.6,
           0.2 + rise * 1.25 + Math.sin(time * 2 + i) * 0.1,
           -0.4 + Math.sin(a) * 1.6
         );
-        element.scale.setScalar(Math.max(0.001, rise * 1.15));
+        holder.scale.setScalar(Math.max(0.001, rise));
+        holder.rotation.y = time;
 
-        if (element === air) {
-          element.rotation.z = -time * 2;
-        } else {
-          element.rotation.y = time;
+        if (i === 3) {
+          drawn.rotation.z = -time * 2;
         }
       }
 
       haloLook.opacity = awake * 0.6;
+
+      // Their climb starts each time the island wakes
+      if (awake < 0.05) {
+        since = -1;
+      } else if (since < 0 && awake > 0.4) {
+        since = time;
+      }
+
+      const t = since < 0 ? 0 : time - since;
+      const climb = ease(clamp01(t / HELIX_RISE));
+
+      const radius =
+        t < HELIX_RISE
+          ? 0.22 * ease(clamp01(t / 0.4))
+          : 0.22 + 0.45 * ease(clamp01((t - HELIX_RISE) / 2.5));
+
+      for (const [k, half] of halves.entries()) {
+        const turn = t * 2.6 + k * Math.PI;
+
+        half.position.set(
+          0.1 + Math.cos(turn) * radius,
+          0.9 + climb * 1.6,
+          -0.4 + Math.sin(turn) * radius
+        );
+        // Each faces out from the axis it winds round
+        half.rotation.y = Math.PI / 2 - turn;
+        half.scale.setScalar(
+          since < 0 ? 0.001 : Math.max(0.001, awake * ease(clamp01(t / 0.4)))
+        );
+      }
     };
   };
 
