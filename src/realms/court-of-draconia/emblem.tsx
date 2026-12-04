@@ -1,6 +1,8 @@
 import { useId } from "react";
 
 import { useLanguage } from "../../lib/language";
+import { GLYPH_PATHS, YIN_YANG_DOT } from "./glyphs";
+import type { Glyph } from "./glyphs";
 import { AFFINITY_INFO, ELEMENT_INFO, TIER_INFO, bentElement } from "./magic";
 import type { Affinity, Element, Tier } from "./rules";
 
@@ -9,29 +11,8 @@ import type { Affinity, Element, Tier } from "./rules";
  * fills most of it, the affinity colours its glyph, and the tier is only
  * the trim. Its colours are artwork, the same in both themes.
  */
-type Glyph = Element | "sun" | "crescent";
-
 const INK = "#16130f";
-
-/** Each glyph on a 96 grid, as shapes to fill. */
-const GLYPH_PATHS: Readonly<Record<Glyph, readonly string[]>> = {
-  air: [
-    "M24 39h34a9 9 0 1 0-9-9h6a3 3 0 1 1 3 3H24z",
-    "M24 51h44a9 9 0 1 1-9 9h6a3 3 0 1 0 3-3H24z",
-    "M28 69h20v-6H28z",
-  ],
-  crescent: ["M58 24a26 26 0 1 0 0 48a22 22 0 1 1 0-48z"],
-  earth: ["M22 68l20-34 10 15 8-11 16 30z"],
-  fire: [
-    "M48 22c8 14 20 20 18 38a18 18 0 0 1-36 0c0-10 8-14 10-22 4 8 8 10 10 8 2-6 0-14-2-24z",
-  ],
-  sun: [
-    "M48 34a14 14 0 1 0 0 28a14 14 0 1 0 0-28z",
-    "M45 16h6v12h-6zM45 68h6v12h-6zM16 45h12v6H16zM68 45h12v6H68z",
-    "M24.7 28.9l4.2-4.2 8.5 8.5-4.2 4.2zM58.6 62.8l4.2-4.2 8.5 8.5-4.2 4.2zM24.7 67.1l8.5-8.5 4.2 4.2-8.5 8.5zM58.6 33.2l8.5-8.5 4.2 4.2-8.5 8.5z",
-  ],
-  water: ["M48 22s-20 24-20 36a20 20 0 0 0 40 0c0-12-20-36-20-36z"],
-};
+const LIGHT = "#fffaf0";
 
 /** The badge's outline: a hexagon standing on a point. */
 const HEX = "M48 3 87 25.5v45L48 93 9 70.5v-45z";
@@ -46,6 +27,8 @@ interface SealProps {
   size?: number;
   /** Read out in place of the picture; none when the words beside it say it all. */
   label?: string;
+  /** The glyph's edge, when the body is as dark as the glyph. */
+  edge?: string;
 }
 
 const Seal = ({
@@ -55,6 +38,7 @@ const Seal = ({
   tier,
   size = 72,
   label,
+  edge: edgeColour,
 }: SealProps) => {
   // React's ids hold colons, which a url(#…) reference can't.
   const shimmer = `shimmer${useId().replaceAll(/[^\w-]/gu, "")}`;
@@ -63,7 +47,11 @@ const Seal = ({
     tier === "multichrome" ? `url(#${shimmer})` : TIER_INFO[tier].colour;
 
   // A pale glyph gets a dark edge, so it shows on yellow air too.
-  const edge = glyphFill === INK ? "none" : INK;
+  const edge = edgeColour ?? (glyphFill === INK ? "none" : INK);
+
+  // Light and dark each hold a dot of the other's colour
+  const dot =
+    glyph === "light" || glyph === "dark" ? YIN_YANG_DOT[glyph] : null;
 
   return (
     <svg
@@ -98,6 +86,14 @@ const Seal = ({
           strokeLinejoin="round"
         />
       ))}
+      {dot ? (
+        <circle
+          cx={dot.x}
+          cy={dot.y}
+          r={dot.r}
+          fill={glyph === "light" ? INK : LIGHT}
+        />
+      ) : null}
     </svg>
   );
 };
@@ -139,7 +135,8 @@ export const Emblem = ({
 
 /**
  * A Court member's seal, at the highest tier: an element's colour for the
- * four seasonal rulers, and light or dark itself for the queen and king.
+ * four seasonal rulers, and a half of the yin and yang, light or dark, for
+ * the queen and king.
  */
 export const CourtSeal = ({
   wields,
@@ -151,9 +148,9 @@ export const CourtSeal = ({
   if (wields === "light") {
     return (
       <Seal
-        fill="#fffaf0"
-        glyph="sun"
-        glyphFill="#d6ae36"
+        fill={LIGHT}
+        glyph="light"
+        glyphFill={LIGHT}
         tier="multichrome"
         size={size}
       />
@@ -164,8 +161,9 @@ export const CourtSeal = ({
     return (
       <Seal
         fill={INK}
-        glyph="crescent"
-        glyphFill="#fffaf0"
+        glyph="dark"
+        glyphFill={INK}
+        edge={LIGHT}
         tier="multichrome"
         size={size}
       />
@@ -176,7 +174,7 @@ export const CourtSeal = ({
     <Seal
       fill={ELEMENT_INFO[wields].colour}
       glyph={wields}
-      glyphFill="#fffaf0"
+      glyphFill={LIGHT}
       tier="multichrome"
       size={size}
     />
