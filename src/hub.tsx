@@ -101,7 +101,8 @@ export const Hub = () => {
       }
     };
 
-    wake();
+    // wake() catches its own failures
+    void wake();
 
     return () => {
       cancelled = true;
@@ -155,7 +156,10 @@ export const Hub = () => {
     <div className="hub">
       <HubHeader name={APP_NAME} />
       <main className="hub__sky">
-        <canvas aria-hidden="true" className="hub__canvas" ref={canvas} />
+        {/* The sky is a picture: the names and buttons below say it all */}
+        <div aria-hidden="true" className="hub__canvas">
+          <canvas ref={canvas} />
+        </div>
         {state === "waking" ? (
           <p className="hub__waking">waking up the sky…</p>
         ) : null}
