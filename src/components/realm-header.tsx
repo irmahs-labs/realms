@@ -1,6 +1,7 @@
 import { useRef } from "react";
 
 import { APP_NAME } from "../lib/brand";
+import { useEdgeMask } from "../lib/edge-mask";
 import { Icon } from "../lib/icon";
 import { useCopy, useLanguage } from "../lib/language";
 import { Link } from "../lib/router";
@@ -117,6 +118,7 @@ export const RealmHeader = ({
   here: string;
 }) => {
   const t = useCopy(COPY);
+  const tabRow = useEdgeMask<HTMLElement>();
   const language = useLanguage();
   const entry = realmOf(realm);
   const name = entry.name[language];
@@ -131,7 +133,11 @@ export const RealmHeader = ({
         home={t.home}
         lead={<RealmMenu realm={realm} here={here} />}
       />
-      <nav className="realm-tabs" aria-label={t.pages(name)}>
+      <nav
+        className="realm-tabs edge-mask"
+        aria-label={t.pages(name)}
+        ref={tabRow}
+      >
         <Link href="/" className="realm-tabs__back">
           <Icon name="back" size={16} />
           {t.all}

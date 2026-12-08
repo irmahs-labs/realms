@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useEdgeMask } from "../../lib/edge-mask";
 import { useLanguage } from "../../lib/language";
 import { ELEMENT_INFO, ULTIMATES, bentElement } from "./magic";
 import { ELEMENTS } from "./rules";
@@ -39,6 +40,7 @@ interface Cell {
 /** All sixteen duo ultimates, and what the one picked does. */
 const Ultimates = () => {
   const language = useLanguage();
+  const scroller = useEdgeMask<HTMLDivElement>();
   const t = COPY[language];
   const { hall } = useHall();
   const mine = hall?.mine ?? null;
@@ -78,7 +80,7 @@ const Ultimates = () => {
           <p className="ultimates__caption" aria-hidden="true">
             {t.caption}
           </p>
-          <div className="ultimates-scroll">
+          <div className="ultimates-scroll edge-mask" ref={scroller}>
             <table className="ultimates">
               <caption className="sr-only">{t.caption}</caption>
               <thead>
