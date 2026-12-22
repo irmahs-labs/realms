@@ -8,8 +8,29 @@ import {
   windSpiral,
 } from "../realms/court-of-draconia/glyphs";
 import type { Affinity } from "../realms/court-of-draconia/rules";
+import { createDragon } from "./dragon";
 import type { Construction, Island, IslandKind } from "./islands";
 import { wrap } from "./islands";
+import type { Kit, Update } from "./kit";
+import {
+  INK,
+  ball,
+  box,
+  canvasTexture,
+  clamp01,
+  cone,
+  dome,
+  ease,
+  flat,
+  group,
+  tube,
+} from "./kit";
+import { angkoria } from "./lands/angkoria";
+import { faeoria } from "./lands/faeoria";
+import { meridia } from "./lands/meridia";
+import { shadows } from "./lands/shadows";
+import type { Sculpture } from "./terrain";
+import { crag, islandRock } from "./terrain";
 
 /**
  * The hub's sky: the realms float on a ring of toy islands, drawn with
@@ -34,85 +55,25 @@ export interface SkyOptions {
   onSwipe: (direction: 1 | -1) => void;
 }
 
-/** Called every frame: how awake the island is (0 to 1), the time, the frame's length. */
-type Update = (awake: number, time: number, delta: number) => void;
-
 const RADIUS = 6.5;
-const INK = 0x2f_3b_34;
 
 // The sky, top to bottom: a pale matcha day, or the same sky at dusk.
 const SKIES = {
   dark: {
-    fog: 0x2f_3d_34,
-    hemi: 0.9,
-    stops: [0x1c_24_20, 0x2f_3d_34, 0x40_50_45],
-    sun: 1.1,
+    fog: 0x36_46_3c,
+    hemi: 1.05,
+    moonlight: 1.5,
+    stops: [0x1f_29_24, 0x36_46_3c, 0x40_50_45],
+    sun: 1.5,
   },
   light: {
     fog: 0xe6_ec_b8,
-    hemi: 1.4,
+    hemi: 1.35,
+    moonlight: 0,
     stops: [0xc9_d6_8f, 0xe6_ec_b8, 0xf3_f1_c8],
     sun: 1.6,
   },
 } as const;
-
-// ---- shapes, the same for every island ----
-
-const ball = (r: number, w = 10, h = 8, ...rest: number[]) =>
-  new THREE.SphereGeometry(r, w, h, ...rest);
-
-const dome = (r: number) => ball(r, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-
-const tube = (top: number, bottom: number, height: number, sides = 10) =>
-  new THREE.CylinderGeometry(top, bottom, height, sides);
-
-const cone = (r: number, height: number, sides = 8) =>
-  new THREE.ConeGeometry(r, height, sides);
-
-const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
-
-const flat = (color: number, more: THREE.MeshBasicMaterialParameters = {}) =>
-  new THREE.MeshBasicMaterial({ color, ...more });
-
-const group = (
-  parent: THREE.Object3D,
-  [x, y, z]: readonly [number, number, number] = [0, 0, 0]
-) => {
-  const made = new THREE.Group();
-
-  made.position.set(x, y, z);
-  parent.add(made);
-
-  return made;
-};
-
-/** A texture drawn on a canvas; `draw` can paint it again later. */
-const canvasTexture = (
-  width: number,
-  height: number,
-  draw?: (pen: CanvasRenderingContext2D) => void
-) => {
-  const surface = document.createElement("canvas");
-
-  surface.width = width;
-  surface.height = height;
-
-  const pen = surface.getContext("2d");
-
-  if (pen && draw) {
-    draw(pen);
-  }
-
-  const texture = new THREE.CanvasTexture(surface);
-
-  texture.colorSpace = THREE.SRGBColorSpace;
-
-  return { surface, texture };
-};
-
-const ease = (x: number) => x * x * (3 - 2 * x);
-
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 // A cloud's five puffs: x, y, z and radius.
 const PUFFS = [
@@ -170,6 +131,15 @@ const raise = (paths: readonly string[], depth = GLYPH_DEPTH) => {
   return geometry;
 };
 
+/** A glyph's mesh, the right way up: the emblems' 96 grid points down. */
+const upright = (parent: THREE.Object3D, scale: number) => {
+  const drawn = group(parent);
+
+  drawn.scale.set(scale, -scale, scale);
+
+  return drawn;
+};
+
 /** Builds the sky in `canvas`, or returns null where WebGL isn't available. */
 export const createSky = (
   canvas: HTMLCanvasElement,
@@ -195,8 +165,27 @@ export const createSky = (
   const hemi = new THREE.HemisphereLight(0xff_fd_f0, 0x9e_b2_7a, 1.4);
   const sun = new THREE.DirectionalLight(0xff_ff_ff, 1.6);
 
-  sun.position.set(4, 8, 6);
-  scene.add(hemi, sun);
+  // Its shadows reach the whole ring, so an island keeps them as it turns
+  sun.position.set(9, 16, 11);
+  sun.castShadow = true;
+  sun.shadow.mapSize.setScalar(canHover ? 2048 : 1024);
+  sun.shadow.camera.left = -11;
+  sun.shadow.camera.right = 11;
+  sun.shadow.camera.top = 11;
+  sun.shadow.camera.bottom = -11;
+  sun.shadow.camera.near = 4;
+  sun.shadow.camera.far = 40;
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.03;
+  renderer.shadowMap.enabled = true;
+  // Nothing moves fast enough to need new shadows every frame
+  renderer.shadowMap.autoUpdate = false;
+
+  // At night a pale light from the side picks the islands out of the dark
+  const moonlight = new THREE.DirectionalLight(0xd6_e6_f2, 0);
+
+  moonlight.position.set(-9, 5, 3);
+  scene.add(hemi, sun, moonlight);
   const fog = new THREE.Fog(SKIES.light.fog, 14, 34);
 
   scene.fog = fog;
@@ -247,6 +236,11 @@ export const createSky = (
 
     made.position.set(x, y, z);
 
+    const solid = made.material instanceof THREE.MeshToonMaterial;
+
+    made.castShadow = solid;
+    made.receiveShadow = solid;
+
     if (rim) {
       const edge = new THREE.Mesh(geometry, outline);
 
@@ -255,6 +249,25 @@ export const createSky = (
     }
 
     parent.add(made);
+
+    return made;
+  };
+
+  const stone = new THREE.MeshToonMaterial({
+    gradientMap: ramp,
+    vertexColors: true,
+  });
+
+  /** A sculpted rock, with its outline. */
+  const carve = (
+    { body, rim }: Sculpture,
+    at: readonly [number, number, number],
+    parent: THREE.Object3D,
+    look: THREE.Material = stone
+  ) => {
+    const made = mesh(body, look, at, parent);
+
+    made.add(new THREE.Mesh(rim, outline));
 
     return made;
   };
@@ -268,7 +281,11 @@ export const createSky = (
     const puff = group(parent, at);
 
     for (const [x, y, z, r] of PUFFS) {
-      mesh(ball(r), color, [x, y, z], puff, 1.06);
+      const part = mesh(ball(r, 14, 10), color, [x, y, z], puff, 1.06);
+
+      // Clouds drift by without darkening the islands
+      part.castShadow = false;
+      part.receiveShadow = false;
     }
 
     puff.scale.setScalar(size);
@@ -315,6 +332,7 @@ export const createSky = (
       SKIES.light.hemi + (SKIES.dark.hemi - SKIES.light.hemi) * night;
     sun.intensity =
       SKIES.light.sun + (SKIES.dark.sun - SKIES.light.sun) * night;
+    moonlight.intensity = SKIES.dark.moonlight * night;
   };
 
   paintSky();
@@ -336,15 +354,6 @@ export const createSky = (
   }
 
   // ---- what lives on each island ----
-
-  /** A glyph's mesh, the right way up: the emblems' 96 grid points down. */
-  const upright = (parent: THREE.Object3D, scale: number) => {
-    const drawn = group(parent);
-
-    drawn.scale.set(scale, -scale, scale);
-
-    return drawn;
-  };
 
   /** One half of the yin and yang, holding a dot of the other's colour. */
   const yinYangHalf = (parent: THREE.Object3D, affinity: Affinity) => {
@@ -374,18 +383,75 @@ export const createSky = (
   };
 
   const draconia = (land: THREE.Group): Update => {
-    mesh(cone(0.95, 1.9, 6), 0x5c_8f_48, [-0.4, 0.95, -0.5], land, 1.04);
-    mesh(cone(0.36, 0.6, 6), 0xff_f3_cf, [-0.4, 1.6, -0.5], land);
-    mesh(cone(0.7, 1.3, 6), 0x9e_b2_7a, [0.7, 0.65, -0.8], land, 1.04);
-    mesh(cone(0.25, 0.35, 6), 0xff_f3_cf, [0.7, 1.17, -0.8], land);
-    mesh(
-      ball(0.4, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2),
-      INK,
-      [0.15, 0, 0.35],
+    // The mountain, a lower peak behind it, and boulders at its feet
+    const peak = [0, 0, -0.45] as const;
+
+    carve(
+      crag({
+        height: 2.35,
+        radius: 1.12,
+        rock: 0x5c_8f_48,
+        seed: 6,
+        snow: 0xff_f3_cf,
+      }),
+      peak,
       land
     );
-    mesh(cone(0.15, 0.45, 5), 0x3b_4a_42, [1.4, 0.22, 0.6], land, 1.08);
-    mesh(cone(0.15, 0.4, 5), 0x3b_4a_42, [-1.3, 0.2, 0.8], land, 1.08);
+    carve(
+      crag({
+        height: 1.25,
+        radius: 0.62,
+        rock: 0x9e_b2_7a,
+        seed: 9,
+        snow: 0xff_f3_cf,
+        sides: 10,
+      }),
+      [1.2, 0, -1.25],
+      land
+    );
+
+    for (const [x, z, size] of [
+      [-1.35, -0.95, 0.42],
+      [-1.62, -0.5, 0.26],
+    ] as const) {
+      carve(
+        crag({
+          height: size * 1.3,
+          radius: size,
+          rock: 0x9e_b2_7a,
+          seed: x * 10,
+          sides: 7,
+        }),
+        [x, 0, z],
+        land
+      );
+    }
+
+    for (const [x, z, size] of [
+      [1.72, 0.55, 1],
+      [1.5, 1.05, 0.7],
+      [-1.85, 0.3, 0.8],
+      [-1.2, -1.55, 1],
+      [1.85, -0.55, 0.85],
+    ] as const) {
+      const pine = group(land, [x, 0, z]);
+
+      mesh(tube(0.05, 0.06, 0.2, 6), 0x8a_6a_3e, [0, 0.1, 0], pine, 1.12);
+
+      for (const [i, wide] of [0.25, 0.2, 0.14].entries()) {
+        mesh(
+          cone(wide, 0.32, 7),
+          0x3f_6b_3a,
+          [0, 0.32 + i * 0.18, 0],
+          pine,
+          1.09
+        );
+      }
+
+      pine.scale.setScalar(size);
+    }
+
+    const dragon = createDragon(kit, group(land, peak), calm);
 
     // The four elements circle the mountain when it wakes, drawn as the
     // Court's emblems draw them.
@@ -421,9 +487,9 @@ export const createSky = (
     const haloLook = flat(0xff_f3_cf, { opacity: 0, transparent: true });
 
     const halo = mesh(
-      new THREE.TorusGeometry(1.5, 0.025, 6, 48),
+      new THREE.TorusGeometry(2.1, 0.02, 6, 64),
       haloLook,
-      [0.1, 1.45, -0.4],
+      [0, 0.8, -0.45],
       land
     );
 
@@ -436,14 +502,16 @@ export const createSky = (
     let since = -1;
 
     return (awake, time) => {
+      dragon(awake, time);
+
       for (const [i, { drawn, holder }] of elements.entries()) {
         const rise = ease(clamp01(awake * 1.6 - i * 0.2));
         const a = time * 0.6 + (i * Math.PI) / 2;
 
         holder.position.set(
-          0.1 + Math.cos(a) * 1.6,
-          0.2 + rise * 1.25 + Math.sin(time * 2 + i) * 0.1,
-          -0.4 + Math.sin(a) * 1.6
+          Math.cos(a) * 2.1,
+          0.1 + rise * 0.7 + Math.sin(time * 2 + i) * 0.1,
+          -0.45 + Math.sin(a) * 2.1
         );
         holder.scale.setScalar(Math.max(0.001, rise));
         holder.rotation.y = time;
@@ -474,9 +542,9 @@ export const createSky = (
         const turn = t * 2.6 + k * Math.PI;
 
         half.position.set(
-          0.1 + Math.cos(turn) * radius,
-          0.9 + climb * 1.6,
-          -0.4 + Math.sin(turn) * radius
+          Math.cos(turn) * radius,
+          1.2 + climb * 1.75,
+          -0.45 + Math.sin(turn) * radius
         );
         // Each faces out from the axis it winds round
         half.rotation.y = Math.PI / 2 - turn;
@@ -487,457 +555,14 @@ export const createSky = (
     };
   };
 
-  const shadows = (land: THREE.Group): Update => {
-    // The full moon hides under the island until the clouds part for it.
-    const moon = mesh(
-      ball(0.75, 16, 12),
-      flat(0xff_f3_cf),
-      [0, -1.6, -1.8],
-      land
-    );
-
-    mesh(ball(0.12, 8, 6), flat(0xe8_e1_bd), [-0.25, 0.2, 0.7], moon);
-    mesh(ball(0.09, 8, 6), flat(0xe8_e1_bd), [0.3, -0.15, 0.7], moon);
-    mesh(tube(0.36, 0.42, 1.5, 8), 0x3b_4a_42, [-0.3, 0.75, -0.3], land, 1.05);
-    mesh(box(0.18, 0.26, 0.05), flat(0xff_d9_68), [-0.3, 0.95, 0.08], land);
-    mesh(tube(0.75, 0.75, 0.05, 16), INK, [-0.3, 1.5, -0.3], land);
-    const hat = mesh(cone(0.5, 1.1, 10), INK, [-0.3, 2.05, -0.3], land);
-
-    hat.rotation.z = 0.18;
-    mesh(
-      ball(0.32, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
-      INK,
-      [0.95, 0.32, 0.55],
-      land
-    );
-    mesh(tube(0.3, 0.3, 0.04, 12), flat(0xaf_c5_84), [0.95, 0.32, 0.55], land);
-
-    const bubbles = [0, 1, 2].map(() =>
-      mesh(ball(0.06, 6, 4), flat(0xc9_d6_8f), [0.95, 0.4, 0.55], land)
-    );
-
-    const mists = [0, 1, 2, 3, 4, 5].map((i) => {
-      const wisp = mesh(
-        ball(0.35, 8, 6),
-        flat(0xf7_f8_de, {
-          depthWrite: false,
-          opacity: 0.6,
-          transparent: true,
-        }),
-        [Math.cos(i) * 1.5, 0.15, Math.sin(i * 1.7) * 1.2],
-        land
-      );
-
-      wisp.scale.y = 0.4;
-
-      return wisp;
-    });
-
-    const left = cloud(land, [-0.7, 2.9, -1], 0.9, 0xd4_dd_9c);
-    const right = cloud(land, [0.7, 3.1, -1.1], 0.85, 0xd4_dd_9c);
-    const glow = new THREE.PointLight(0xff_e0_8a, 0, 8);
-
-    glow.position.set(0, 2.5, 0);
-    land.add(glow);
-
-    return (awake, time) => {
-      moon.position.y = -1.6 + awake * 4.4;
-      moon.visible = awake > 0.02;
-      left.position.x = -0.7 - awake * 2.1;
-      right.position.x = 0.7 + awake * 2.1;
-      glow.intensity = awake * 6;
-
-      for (const [i, bubble] of bubbles.entries()) {
-        const rise = (time * 0.6 + i / 3) % 1;
-
-        bubble.position.y = 0.4 + rise * 0.6;
-        bubble.scale.setScalar(1 - rise);
-      }
-
-      for (const [i, wisp] of mists.entries()) {
-        wisp.position.x += Math.sin(time * 0.5 + i) * 0.002;
-      }
-    };
-  };
-
-  const butterfly = (parent: THREE.Object3D, color: number) => {
-    const body = group(parent);
-    const trunk = mesh(tube(0.025, 0.025, 0.3, 6), INK, [0, 0, 0], body);
-
-    trunk.rotation.z = Math.PI / 2;
-
-    const wingLook = new THREE.MeshToonMaterial({
-      color,
-      gradientMap: ramp,
-      side: THREE.DoubleSide,
-    });
-
-    const wing = new THREE.CircleGeometry(0.16, 14);
-
-    wing.rotateX(-Math.PI / 2);
-    wing.translate(0, 0, 0.15);
-    const leftWings = group(body);
-    const rightWings = group(body);
-
-    for (const [x, size] of [
-      [0.06, 1],
-      [-0.08, 0.7],
-    ] as const) {
-      const l = mesh(wing, wingLook, [x, 0, 0], leftWings);
-
-      l.scale.setScalar(size);
-      const r = mesh(wing, wingLook, [x, 0, 0], rightWings);
-
-      r.scale.set(size, size, -size);
-    }
-
-    const flap = (angle: number) => {
-      leftWings.rotation.x = angle;
-      rightWings.rotation.x = -angle;
-    };
-
-    return { body, flap };
-  };
-
-  const faeoria = (land: THREE.Group): Update => {
-    const mushroom = (x: number, z: number, size: number, color: number) => {
-      mesh(
-        tube(0.12 * size, 0.16 * size, 0.5 * size, 8),
-        0xff_f3_cf,
-        [x, 0.25 * size, z],
-        land,
-        1.08
-      );
-      mesh(dome(0.4 * size), color, [x, 0.48 * size, z], land, 1.06);
-
-      for (const [dx, dy] of [
-        [0.15, 0.2],
-        [-0.18, 0.12],
-        [0, 0.3],
-      ] as const) {
-        mesh(
-          ball(0.06 * size, 6, 4),
-          0xff_f3_cf,
-          [x + dx * size, 0.48 * size + dy * size, z + 0.25 * size],
-          land
-        );
-      }
-    };
-
-    mushroom(-0.6, 0.2, 1.4, 0xd9_78_6a);
-    mushroom(0.5, -0.4, 1, 0xf2_d2_7a);
-    mushroom(0.9, 0.6, 0.7, 0xd9_78_6a);
-    mushroom(-1.1, -0.7, 1.2, 0xf2_d2_7a);
-    mushroom(-0.35, -0.75, 0.7, 0xd9_78_6a);
-    mushroom(0.3, -1.35, 0.6, 0xf2_d2_7a);
-    mushroom(1.55, 0.45, 0.55, 0xf2_d2_7a);
-    const petals = [0xff_f3_cf, 0xd9_78_6a, 0xff_d9_68, 0xff_fd_f0];
-
-    const flowers = [
-      [-1.4, 0.6],
-      [-0.1, 1.3],
-      [0.4, 1.1],
-      [1.4, 0],
-      [-0.1, -0.9],
-      [1.1, -1],
-      [-1.6, -0.1],
-      [0.2, 0.4],
-      [-0.9, 1.2],
-      [1.6, 0.9],
-      [0.95, 1.35],
-      [-0.45, 0.95],
-    ] as const;
-
-    for (const [i, [x, z]] of flowers.entries()) {
-      const height = 0.12 + (i % 3) * 0.05;
-
-      mesh(tube(0.02, 0.02, height, 5), 0x5c_8f_48, [x, height / 2, z], land);
-      const head = group(land, [x, height, z]);
-
-      head.rotation.x = -0.6;
-
-      for (let p = 0; p < 5; p += 1) {
-        const a = (p / 5) * Math.PI * 2;
-
-        const petal = mesh(
-          ball(0.075, 8, 6),
-          petals[i % 4] ?? 0xff_f3_cf,
-          [Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0],
-          head,
-          1.15
-        );
-
-        petal.scale.z = 0.4;
-      }
-
-      mesh(
-        ball(0.055, 8, 6),
-        i % 4 === 2 ? 0xd9_78_6a : 0xf2_d2_7a,
-        [0, 0, 0.02],
-        head
-      );
-    }
-
-    const flutter = [0xff_d9_68, 0xd9_78_6a, 0xff_f3_cf, 0xaf_c5_84].map(
-      (color) => butterfly(land, color)
-    );
-
-    return (awake, time) => {
-      for (const [i, { body, flap }] of flutter.entries()) {
-        const a = time * 0.8 + i * 1.6;
-
-        body.position.set(
-          Math.cos(a) * 1.4 + Math.sin(time * 1.7 + i) * 0.2,
-          1 + i * 0.22 + Math.sin(time * 3 + i) * 0.25,
-          Math.sin(a) * 1.2
-        );
-        body.rotation.set(-0.5, -a, 0);
-        body.scale.setScalar(Math.max(0.001, awake * 1.7));
-        flap(0.3 + Math.sin(time * 18 + i) * 0.8);
-      }
-    };
-  };
-
-  const angkoria = (land: THREE.Group): Update => {
-    mesh(box(1.3, 0.9, 0.9), 0xff_f3_cf, [0, 0.45, -0.2], land, 1.04);
-    mesh(box(0.4, 0.55, 0.05), 0xaf_c5_84, [0, 0.28, 0.27], land);
-
-    for (const [x, z, height] of [
-      [-0.75, -0.6, 1.5],
-      [0.75, -0.6, 1.5],
-      [-0.75, 0.3, 1.15],
-      [0.75, 0.3, 1.15],
-    ] as const) {
-      mesh(
-        tube(0.22, 0.24, height, 10),
-        0xff_f3_cf,
-        [x, height / 2, z],
-        land,
-        1.06
-      );
-      mesh(cone(0.3, 0.55, 10), 0xd9_78_6a, [x, height + 0.27, z], land, 1.06);
-    }
-
-    const pennant = new THREE.MeshToonMaterial({
-      color: 0xff_d9_68,
-      gradientMap: ramp,
-      side: THREE.DoubleSide,
-    });
-
-    const flags = [-0.75, 0.75].map((x) => {
-      mesh(tube(0.015, 0.015, 0.4, 4), INK, [x, 2.15, -0.6], land);
-      const pole = group(land, [x, 2.3, -0.6]);
-
-      mesh(new THREE.PlaneGeometry(0.32, 0.18), pennant, [0.16, 0, 0], pole);
-
-      return pole;
-    });
-
-    // The crown rises over the castle, with confetti, when the kingdom wakes.
-    const crown = group(land, [0, 0.6, -0.2]);
-
-    mesh(tube(0.42, 0.38, 0.24, 16), 0xf2_d2_7a, [0, 0, 0], crown, 1.06);
-
-    for (let i = 0; i < 5; i += 1) {
-      const a = (i / 5) * Math.PI * 2;
-
-      mesh(
-        cone(0.1, 0.3, 6),
-        0xf2_d2_7a,
-        [Math.sin(a) * 0.38, 0.26, Math.cos(a) * 0.38],
-        crown,
-        1.1
-      );
-      mesh(
-        ball(0.045, 8, 6),
-        0xff_f3_cf,
-        [Math.sin(a) * 0.38, 0.43, Math.cos(a) * 0.38],
-        crown
-      );
-      mesh(
-        ball(0.055, 8, 6),
-        i % 2 ? 0xd9_78_6a : 0x5c_8f_48,
-        [Math.sin(a) * 0.41, 0, Math.cos(a) * 0.41],
-        crown
-      );
-    }
-
-    crown.scale.setScalar(0.001);
-
-    const colours = [
-      0xff_d9_68, 0xd9_78_6a, 0xf2_d2_7a, 0xaf_c5_84, 0x5c_8f_48, 0xff_f3_cf,
-    ];
-
-    const confetti = Array.from({ length: 46 }, (_, i) => {
-      const bit = mesh(
-        new THREE.PlaneGeometry(0.07, 0.11),
-        flat(colours[i % 6] ?? 0xff_d9_68, { side: THREE.DoubleSide }),
-        [0, -5, 0],
-        land
-      );
-
-      bit.visible = false;
-
-      return { bit, speed: new THREE.Vector3() };
-    });
-
-    let was = 0;
-
-    return (awake, time, delta) => {
-      for (const [i, flag] of flags.entries()) {
-        flag.rotation.y = Math.sin(time * 3 + i) * 0.4;
-      }
-
-      crown.position.y = 0.6 + awake * 1.9 + Math.sin(time * 2) * 0.06 * awake;
-      crown.scale.setScalar(Math.max(0.001, awake * 1.2));
-      crown.rotation.set(0, time * 0.8, Math.sin(time * 1.5) * 0.08);
-
-      if (was < 0.3 && awake >= 0.3) {
-        for (const { bit, speed } of confetti) {
-          bit.visible = true;
-          bit.position.set(
-            (Math.random() - 0.5) * 1.4,
-            2.2,
-            (Math.random() - 0.5) * 0.8
-          );
-          speed.set(
-            (Math.random() - 0.5) * 2.4,
-            2 + Math.random() * 2.5,
-            (Math.random() - 0.5) * 1.6
-          );
-        }
-      }
-
-      was = awake;
-
-      for (const { bit, speed } of confetti) {
-        if (bit.visible) {
-          speed.y -= 4 * delta;
-          bit.position.addScaledVector(speed, delta);
-          bit.rotation.x += delta * 6;
-          bit.rotation.y += delta * 4;
-          bit.visible = bit.position.y > -1;
-        }
-      }
-    };
-  };
-
-  const meridia = (land: THREE.Group): Update => {
-    const rainbow = group(land, [0, 0.1, -0.8]);
-
-    for (const [i, color] of [
-      0xd9_78_6a, 0xf2_d2_7a, 0xff_d9_68, 0xaf_c5_84, 0x4a_7f_c0,
-    ].entries()) {
-      mesh(
-        new THREE.TorusGeometry(2.75 - i * 0.16, 0.08, 6, 40, Math.PI),
-        flat(color),
-        [0, 0, 0],
-        rainbow
-      );
-    }
-
-    rainbow.scale.setScalar(0.001);
-    mesh(tube(1.15, 1.15, 0.06, 20), 0xc2_d8_f5, [-0.2, 0.03, 0.2], land);
-
-    const { texture: falling } = canvasTexture(32, 64, (pen) => {
-      pen.fillStyle = "#c2d8f5";
-      pen.fillRect(0, 0, 32, 64);
-      pen.fillStyle = "#ffffff";
-
-      for (let i = 0; i < 6; i += 1) {
-        pen.fillRect(3 + i * 5, (i * 23) % 64, 2, 18);
-      }
-    });
-
-    falling.wrapS = THREE.RepeatWrapping;
-    falling.wrapT = THREE.RepeatWrapping;
-    falling.repeat.set(1, 3);
-    mesh(
-      new THREE.PlaneGeometry(0.55, 3.4),
-      flat(0xff_ff_ff, { map: falling, opacity: 0.92, transparent: true }),
-      [0.35, -1.6, 2.18],
-      land
-    );
-    mesh(box(0.55, 0.06, 0.9), 0xc2_d8_f5, [0.35, 0.04, 1.75], land);
-
-    const splash = [0, 1, 2, 3].map((i) =>
-      mesh(ball(0.12, 8, 6), 0xff_fd_f0, [0.2 + i * 0.1, -3.35, 2.2], land)
-    );
-
-    for (let i = 0; i < 9; i += 1) {
-      const a = Math.PI * (1.02 + i * 0.12);
-      const height = 0.45 + Math.sin((i / 8) * Math.PI) * 0.6 + (i % 2) * 0.12;
-
-      const rock = mesh(
-        tube(0.2, 0.32, height, 6),
-        i % 2 ? 0x9e_b2_7a : 0x5c_8f_48,
-        [-0.2 + Math.cos(a) * 1.42, height / 2, 0.2 + Math.sin(a) * 1.3],
-        land,
-        1.07
-      );
-
-      rock.rotation.y = i;
-      mesh(cone(0.2, 0.18, 6), 0xaf_c5_84, [0, height / 2 + 0.09, 0], rock);
-    }
-
-    const arch = mesh(
-      new THREE.TorusGeometry(0.32, 0.12, 6, 14, Math.PI),
-      0x9e_b2_7a,
-      [-1.55, 0, 0.45],
-      land,
-      1.12
-    );
-
-    arch.rotation.y = 0.5;
-    const palm = group(land, [1.55, 0, 0.45]);
-
-    for (let i = 0; i < 5; i += 1) {
-      mesh(
-        tube(0.09, 0.11, 0.36, 6),
-        0x3b_4a_42,
-        [i * 0.06, 0.18 + i * 0.33, 0],
-        palm,
-        1.08
-      );
-
-      const leaf = mesh(
-        cone(0.13, 0.9, 4),
-        0x5c_8f_48,
-        [0.3, 1.8, 0],
-        palm,
-        1.06
-      );
-
-      leaf.rotation.set(0, i * 1.25, Math.PI / 2 + 0.5);
-    }
-
-    const shell = mesh(
-      cone(0.25, 0.25, 7),
-      0xff_f3_cf,
-      [-1, 0.12, 1.3],
-      land,
-      1.08
-    );
-
-    shell.scale.z = 0.4;
-    shell.rotation.x = -0.3;
-
-    return (awake, time, delta) => {
-      falling.offset.y += delta * (calm ? 0.2 : 1.3);
-      rainbow.scale.setScalar(Math.max(0.001, awake));
-
-      for (const [i, drop] of splash.entries()) {
-        drop.scale.setScalar(0.8 + Math.sin(time * 6 + i * 1.7) * 0.3);
-      }
-    };
-  };
+  const kit: Kit = { calm, carve, cloud, mesh, outline, ramp, toon };
 
   const BUILD: Record<IslandKind, (land: THREE.Group) => Update> = {
-    "book-of-shadows": shadows,
+    "book-of-shadows": (land) => shadows(kit, land),
     "court-of-draconia": draconia,
-    "cove-of-meridia": meridia,
-    "kingdom-of-angkoria": angkoria,
-    "meadow-of-faeoria": faeoria,
+    "cove-of-meridia": (land) => meridia(kit, land),
+    "kingdom-of-angkoria": (land) => angkoria(kit, land),
+    "meadow-of-faeoria": (land) => faeoria(kit, land),
   };
 
   // ---- realms still being built ----
@@ -1117,8 +742,8 @@ export const createSky = (
   };
 
   const signCrane = (land: THREE.Group): Update => {
-    // A small tower crane behind the castle, its hook swinging a crate.
-    const crane = group(land, [1.15, 0, -0.85]);
+    // A small tower crane beside the temple, its hook swinging a block of stone.
+    const crane = group(land, [1.68, 0, -0.1]);
     const yellow = 0xff_d9_68;
 
     mesh(box(0.5, 0.12, 0.5), 0x3b_4a_42, [0, 0.06, 0], crane, 1.08);
@@ -1139,30 +764,30 @@ export const createSky = (
     mesh(box(0.24, 0.18, 0.26), 0xff_fd_f0, [0, 2.6, 0.03], crane);
     const top = group(crane, [0, 2.85, 0]);
 
-    top.rotation.y = Math.PI * 0.85;
+    top.rotation.y = 0.62;
     mesh(box(2.3, 0.1, 0.12), yellow, [-0.75, 0, 0], top, 1.12);
     mesh(box(0.32, 0.26, 0.26), 0x3b_4a_42, [0.48, -0.05, 0], top, 1.08);
     mesh(cone(0.07, 0.5, 4), yellow, [0, 0.3, 0], top, 1.12);
-    const hook = group(top, [-1.65, 0, 0]);
+    const hook = group(top, [-0.62, 0, 0]);
 
     mesh(tube(0.008, 0.008, 1.1, 4), INK, [0, -0.55, 0], hook);
 
     const crate = mesh(
-      box(0.32, 0.26, 0.32),
-      0xc7_9a_5b,
+      box(0.32, 0.24, 0.26),
+      0xe5_d6_ae,
       [0, -1.22, 0],
       hook,
       1.08
     );
 
-    mesh(box(0.34, 0.04, 0.34), 0x8a_6a_3e, [0, 0, 0], crate);
+    mesh(box(0.04, 0.26, 0.28), 0x8a_6a_3e, [0, 0, 0], crate);
 
-    // The board in front of the castle gate, and a hard hat on the grass.
-    const gate = group(land, [0.05, 0, 1.25]);
+    // The board beside the causeway, and a hard hat on the grass.
+    const gate = group(land, [-1.22, 0, 1.28]);
 
-    gate.rotation.y = 0.12;
-    board(gate, [0, 0.72, 0]);
-    const hat = group(land, [-1, 0, 1.05]);
+    gate.rotation.y = 0.2;
+    board(gate, [0, 0.5, 0], 0.85, 0.65);
+    const hat = group(land, [0.75, 0, 1.55]);
 
     mesh(dome(0.16), yellow, [0, 0.02, 0], hat, 1.08);
     mesh(tube(0.21, 0.21, 0.025, 14), yellow, [0, 0.02, 0], hat, 1.08);
@@ -1174,8 +799,8 @@ export const createSky = (
   };
 
   const signBarricades = (land: THREE.Group): Update => {
-    // Two striped sawhorses across the front with blinking lamps, the board
-    // behind them, and a pennant waving on a pole.
+    // Striped sawhorses with blinking lamps either side of the lagoon, so it
+    // stays in view, the board behind one and a pennant by the other.
     const { texture: stripes } = canvasTexture(128, 32, (pen) => {
       pen.fillStyle = "#fffdf0";
       pen.fillRect(0, 0, 128, 32);
@@ -1196,14 +821,14 @@ export const createSky = (
       map: stripes,
     });
 
-    const front = group(land, [0, 0, 1.55]);
+    const front = group(land);
     const lamps: THREE.MeshBasicMaterial[] = [];
 
-    for (const [x, turn] of [
-      [-0.62, 0.12],
-      [0.62, -0.12],
+    for (const [x, z, turn] of [
+      [-1.22, 1.42, -0.45],
+      [1.5, 1.02, 0.75],
     ] as const) {
-      const horse = group(front, [x, 0, 0]);
+      const horse = group(front, [x, 0, z]);
 
       horse.rotation.y = turn;
 
@@ -1230,8 +855,11 @@ export const createSky = (
       mesh(ball(0.07, 10, 8), lamp, [0.36, 0.7, 0], horse, 1.15);
     }
 
-    board(front, [0, 1, -0.11], 1, 1.05);
-    const pole = group(front, [-1.25, 0, -0.25]);
+    const notice = group(front, [-1.62, 0, 0.72]);
+
+    notice.rotation.y = 0.25;
+    board(notice, [0, 0.95, 0], 0.95, 1);
+    const pole = group(front, [1.85, 0, 0.75]);
 
     mesh(tube(0.02, 0.02, 1.2, 5), 0x3b_4a_42, [0, 0.6, 0], pole, 1.15);
     const tip = new THREE.Shape();
@@ -1292,11 +920,13 @@ export const createSky = (
     root.rotation.y = angle;
     const land = group(root);
 
-    mesh(tube(2.2, 2.2, 0.35, 12), island.top, [0, -0.175, 0], land, 1.03);
-    mesh(tube(2.22, 2, 0.45, 12), island.earth, [0, -0.55, 0], land, 1.03);
-    const under = mesh(cone(2, 3, 9), island.earth, [0, -2.27, 0], land, 1.04);
+    const { main, smaller } = islandRock(island.kind, island.top, island.earth);
 
-    under.rotation.x = Math.PI;
+    carve(main, [0, 0, 0], land);
+
+    for (const { at, rock } of smaller) {
+      carve(rock, at, land);
+    }
 
     for (let i = 0; i < 4; i += 1) {
       const a = (i / 4) * Math.PI * 2 + 0.4;
@@ -1304,7 +934,7 @@ export const createSky = (
       mesh(
         new THREE.DodecahedronGeometry(0.22),
         0x9e_b2_7a,
-        [Math.cos(a) * 1.2, -1.4 - i * 0.25, Math.sin(a) * 1.2],
+        [Math.cos(a) * 2.1, -1.7 - i * 0.3, Math.sin(a) * 2.1],
         land,
         1.1
       );
@@ -1428,6 +1058,8 @@ export const createSky = (
   const clock = new THREE.Clock();
   let time = 0;
   let frame = 0;
+  // Drawn on the very first frame, then every few
+  let shadowsAge = 9;
 
   const draw = () => {
     const delta = Math.min(clock.getDelta(), 0.05);
@@ -1474,6 +1106,13 @@ export const createSky = (
       puff.position.x += Math.sin(time * 0.1 + i) * 0.002;
     }
 
+    shadowsAge += 1;
+
+    if (shadowsAge >= (canHover ? 2 : 3)) {
+      shadowsAge = 0;
+      renderer.shadowMap.needsUpdate = true;
+    }
+
     renderer.render(scene, camera);
     frame = requestAnimationFrame(draw);
   };
@@ -1498,6 +1137,8 @@ export const createSky = (
         material.dispose();
       }
 
+      stone.dispose();
+      sun.dispose();
       renderer.dispose();
     },
     setTheme: (theme) => {
