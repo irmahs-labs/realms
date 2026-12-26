@@ -7,10 +7,11 @@ import { readStored, writeStored } from "../lib/storage";
 import { chooseTheme, useTheme } from "../lib/theme";
 import { AccountButton } from "./account-button";
 import { RealmsIcon } from "./app-icons";
+import { HomeLink } from "./home-link";
 
 /**
- * The hub's header, with no bar: it floats over the sky. "Realms" and "by
- * Irma HS" at the top left; the flag, the light/dark button and the account
+ * The hub's header, with no bar: it floats over the sky. The way back to
+ * irmahs.dev, "Realms" and "by Irma HS" at the top left; the flag, the light/dark button and the account
  * pill at the top right. The hub is in English for now, so the flag doesn't
  * change the words: it flips between the UK's and the US's, for fun.
  */
@@ -128,6 +129,7 @@ const ThemeButton = () => {
 
 export const HubHeader = ({ name }: { name: string }) => (
   <header className="hub-header">
+    <HomeLink />
     <Link className="hub-header__home" href="/">
       <RealmsIcon />
       <span>

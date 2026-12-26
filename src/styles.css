@@ -218,6 +218,23 @@ a:hover {
   border: var(--line);
   background: var(--raised);
 }
+/* The way back to irmahs.dev: its gecko behind a back arrow */
+.home-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 8px 0 10px;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--text);
+}
+.home-link:hover {
+  background: var(--panel);
+  color: var(--text);
+}
 .app-header__home {
   flex: 1 1 0;
   min-width: max-content;
@@ -397,6 +414,7 @@ a:hover {
     display: inline-flex;
   }
   /* The menu button and the realm's name share the first row */
+  .app-header:has(.home-link) .app-header__home,
   .app-header:has(.realm-menu-button) .app-header__home {
     flex: 1 1 0;
   }
@@ -648,6 +666,7 @@ a:hover {
   pointer-events: auto;
 }
 .hub-header__home {
+  margin-right: auto;
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -828,6 +847,7 @@ a:hover {
 }
 @media (max-width: 600px) {
   .hub-header {
+    gap: 8px;
     padding: 14px 16px;
   }
   .hub-header__home svg {
@@ -845,6 +865,16 @@ a:hover {
   .hub__row .round-btn {
     width: 46px;
     height: 46px;
+  }
+}
+/* One line on a phone, clear of the islands: the way back to irmahs.dev
+   takes the place of the icon beside the name. */
+@media (max-width: 480px) {
+  .hub-header__home svg {
+    display: none;
+  }
+  .hub-header__end {
+    gap: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
