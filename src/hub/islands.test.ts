@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { REALMS, findPage } from "../realms";
-import { ISLANDS, turnTo, wrap } from "./islands";
+import { ISLANDS, islandAt, nameParts, turnTo, wrap } from "./islands";
 
 describe("hub islands", () => {
   it("floats an island for every realm, linking to its first page", () => {
@@ -13,7 +13,7 @@ describe("hub islands", () => {
     }
   });
 
-  it("gives every island being built a sign and no way in", () => {
+  it("leaves the realms still being built without a way in", () => {
     const building = ISLANDS.filter((island) => !island.href);
 
     expect(building.map((island) => island.name)).toEqual([
@@ -21,7 +21,19 @@ describe("hub islands", () => {
       "Kingdom of Angkoria",
       "Cove of Meridia",
     ]);
-    expect(new Set(building.map((island) => island.construction)).size).toBe(3);
+  });
+});
+
+describe("an island's address and name", () => {
+  it("opens on the island the address names, or else the first", () => {
+    expect(islandAt("#cove-of-meridia")).toBe(4);
+    expect(islandAt("")).toBe(0);
+    expect(islandAt("#nowhere")).toBe(0);
+  });
+
+  it("splits the name before its last word", () => {
+    expect(nameParts("Court of Draconia")).toEqual(["Court of", "Draconia"]);
+    expect(nameParts("Draconia")).toEqual(["", "Draconia"]);
   });
 });
 

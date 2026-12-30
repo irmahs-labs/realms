@@ -2,8 +2,7 @@ import type { Affinity, Element } from "./rules";
 
 /**
  * The glyphs on the Court's emblems, each on a 96 grid around (48, 48) as
- * shapes to fill. The emblems draw them (emblem.tsx), and the hub's sky
- * raises them over the Court of Draconia's island (src/hub/sky.ts).
+ * shapes to fill, which the emblems draw (emblem.tsx).
  */
 export type Glyph = Element | Affinity;
 
