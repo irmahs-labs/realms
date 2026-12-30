@@ -6,7 +6,13 @@ import { ISLANDS, turnTo, wrap } from "./islands";
 import type { Look } from "./islands";
 import { AWAKE, ringFor, seatAt, soft } from "./motion";
 import type { Ring } from "./motion";
-import { ASPECTS, LETTERING, backdrops, sceneMarkup } from "./scenery";
+import {
+  ASPECTS,
+  LETTERING,
+  backdrops,
+  picturesOf,
+  sceneMarkup,
+} from "./scenery";
 
 /**
  * The hub's painted scene. Each realm has a look, and each look is a whole
@@ -130,6 +136,18 @@ const pause = (ms: number) =>
     window.setTimeout(resolve, ms);
   });
 
+/** A moment when the browser has nothing else to do. */
+const idle = () =>
+  // oxlint-disable-next-line promise/avoid-new -- nor has requestIdleCallback
+  new Promise<void>((resolve) => {
+    // Older Safari hasn't got it
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(() => resolve(), { timeout: 500 });
+    } else {
+      setTimeout(resolve, 50);
+    }
+  });
+
 /** Waits for all of them, whether or not each one works out. */
 const settled = async (all: Iterable<Promise<unknown> | undefined>) => {
   await Promise.allSettled(all);
@@ -219,6 +237,29 @@ export const createPainting = ({
     }
   };
 
+  /** Whether the visitor is waiting for this scene. */
+  const isWanted = (scene: Scene) => scenes[chosen] === scene;
+
+  /** Holds back while scenes slide, but never for a scene the visitor is waiting for. */
+  const holdBack = async (scene: Scene) => {
+    const mustWait = () =>
+      !isWanted(scene) && sliding().length > 0 && !gone.signal.aborted;
+
+    while (mustWait()) {
+      // oxlint-disable-next-line no-await-in-loop -- looking again until it has stopped
+      await pause(100);
+    }
+  };
+
+  /** The same, and then until a heavy step can't be noticed. */
+  const quiet = async (scene: Scene) => {
+    await holdBack(scene);
+
+    if (!isWanted(scene)) {
+      await idle();
+    }
+  };
+
   /** Lays the moving island over the still one. */
   const enliven = async (scene: Scene) => {
     const { look: sceneLook } = scene;
@@ -228,7 +269,11 @@ export const createPainting = ({
       return;
     }
 
-    const alive = await wake(sceneLook, ASPECTS[`${sceneLook}-${sceneLook}`]);
+    const alive = await wake(
+      sceneLook,
+      ASPECTS[`${sceneLook}-${sceneLook}`],
+      () => quiet(scene)
+    );
 
     const isle = ownIsle(scene);
 
@@ -309,24 +354,38 @@ export const createPainting = ({
     });
 
     const load = async () => {
-      const all: (Promise<unknown> | undefined)[] = [
-        ...[...pictures, ...el.querySelectorAll("img")].map((image) =>
-          image.decode()
+      const steps: (() => Promise<void>)[] = [
+        ...[...pictures, ...el.querySelectorAll("img")].map(
+          (image) => () => image.decode()
         ),
-        ...LETTERING[sceneLook].map((font) => document.fonts?.load(font)),
-        enliven(scene),
+        ...LETTERING[sceneLook].map((font) => async () => {
+          await document.fonts?.load(font);
+        }),
+        () => enliven(scene),
       ];
+
+      // The scene is in its place in the list only after this
+      await Promise.resolve();
+
+      // Loading ahead of time goes one small step at a time…
+      while (steps.length > 0 && !isWanted(scene)) {
+        // oxlint-disable-next-line no-await-in-loop -- one at a time, on purpose
+        await holdBack(scene);
+        // oxlint-disable-next-line no-await-in-loop -- one at a time, on purpose
+        await settled([steps.shift()?.()]);
+      }
 
       let done = 0;
 
-      // A picture that fails leaves a gap; it must not keep the realm shut
+      // …and all that is left at once when the visitor is waiting. A picture
+      // that fails leaves a gap; it must not keep the realm shut
       await settled(
-        all.map(async (one) => {
-          await settled([one]);
+        steps.map(async (step) => {
+          await settled([step()]);
           done += 1;
 
           if (!isOpen) {
-            onLoad(done / all.length);
+            onLoad(done / steps.length);
           }
         })
       );
@@ -860,6 +919,15 @@ export const createPainting = ({
 
     settle();
     tick(0.016);
+    // The first drawing is the heaviest: it is done before the cover lifts
+    await nextFrame();
+    await nextFrame();
+    await nextFrame();
+
+    if (gone.signal.aborted) {
+      return;
+    }
+
     onOpen();
     isOpen = true;
     settle();
@@ -875,19 +943,34 @@ export const createPainting = ({
 
     loop = requestAnimationFrame(run);
 
-    // The other scenes load quietly once this one is up, neighbours first
-    for (const away of [1, -1, 2, -2]) {
-      while (sliding().length > 0 && !gone.signal.aborted) {
-        // oxlint-disable-next-line no-await-in-loop -- one at a time, on purpose
-        await pause(200);
-      }
+    // The other scenes' pictures come down now, which costs the page nothing…
+    for (const { look: other } of ISLANDS) {
+      for (const src of other === scene.look ? [] : picturesOf(other)) {
+        const image = new Image();
 
+        image.fetchPriority = "low";
+        image.src = src;
+      }
+    }
+
+    // …but making the scenes is work: it waits until this island has woken,
+    // or the visitor has moved on
+    const isWaking = () =>
+      chosen === first && scene.born < AWAKE && !gone.signal.aborted;
+
+    while (isWaking()) {
+      // oxlint-disable-next-line no-await-in-loop -- looking again until it has
+      await pause(200);
+    }
+
+    // Neighbours first
+    for (const away of [1, -1, 2, -2]) {
       if (gone.signal.aborted) {
         return;
       }
 
       // oxlint-disable-next-line no-await-in-loop -- one at a time, on purpose
-      await sceneAt(wrap(chosen + away, COUNT)).ready;
+      await sceneAt(wrap(first + away, COUNT)).ready;
     }
   };
 

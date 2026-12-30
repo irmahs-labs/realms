@@ -316,11 +316,13 @@ export interface Alive {
 
 /**
  * Gives back a canvas to lay over the still picture, or null where it can't
- * be drawn. ratio: the island's width over its height.
+ * be drawn. ratio: the island's width over its height. quiet: waited for before
+ * each heavy step, so that together they never hold up the page.
  */
 export const wake = async (
   look: LivingLook,
-  ratio: number
+  ratio: number,
+  quiet: () => Promise<void>
 ): Promise<Alive | null> => {
   const canvas = document.createElement("canvas");
 
@@ -342,13 +344,17 @@ export const wake = async (
     load(`m-${look}`),
   ]);
 
+  await quiet();
+
   const program = createProgram(gl);
 
   gl.useProgram(program);
   gl.bindVertexArray(gl.createVertexArray());
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  await quiet();
   addTexture(gl, sheet, 0);
+  await quiet();
   addTexture(gl, map, 1);
 
   const spots = new Map<string, WebGLUniformLocation | null>();

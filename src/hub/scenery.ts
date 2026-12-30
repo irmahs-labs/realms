@@ -452,6 +452,17 @@ export const sceneMarkup = (look: Look): string =>
 export const backdrops = (look: Look): string[] =>
   (look === "dra" ? ["d-marble", "d-marble-night"] : [`bg-${look}`]).map(art);
 
+/** Every picture a look needs, to download before its scene is built. */
+export const picturesOf = (look: Look): string[] => [
+  ...new Set([
+    ...[...sceneMarkup(look).matchAll(/src="(?<url>[^"]+)"/gu)].map(
+      ([, url]) => url ?? ""
+    ),
+    ...backdrops(look),
+    ...(look === "dra" ? [] : [`a-${look}`, `m-${look}`].map(art)),
+  ]),
+];
+
 /** The lettering a look needs before its words are shown. */
 export const LETTERING: Readonly<Record<Look, readonly string[]>> = {
   ang: ['500 40px "Cormorant"'],
