@@ -1,32 +1,16 @@
 /**
- * The 40 × 40 app icons, drawn flat in Cute Matcha's Light Matcha colours,
- * the same in both themes: an icon is also a favicon. Each has a 1.5px
- * `text` rim, which disappears in Light Matcha and turns cream in Dark
- * Matcha, so its edge reads on either header. The Realms portal is also
- * public/favicon.svg.
+ * The 40 × 40 app icons. Each realm's is drawn flat in Cute Matcha's Light
+ * Matcha colours, the same in both themes, with a 1.5px `text` rim, which
+ * disappears in Light Matcha and turns cream in Dark Matcha, so its edge
+ * reads on either header. Realms' own is a picture, public/favicon.png.
  */
 
-/** An arched portal, open on a night sky with a crescent moon and a star. */
+/**
+ * Realms' own icon, a ringed planet: the same picture as its icon on
+ * irmahs.dev's desktop (IrmaOS), and the favicon.
+ */
 export const RealmsIcon = ({ size = 40 }: { size?: number }) => (
-  <svg aria-hidden="true" width={size} height={size} viewBox="0 0 40 40">
-    <rect
-      x="3"
-      y="3"
-      width="34"
-      height="34"
-      rx="9"
-      fill="#d4dd9c"
-      stroke="var(--text)"
-      strokeWidth="1.5"
-    />
-    <path d="M11 32V18a9 9 0 0 1 18 0v14z" fill="#2f3b34" />
-    <path d="M9 32h22" stroke="#2f3b34" strokeWidth="2" strokeLinecap="round" />
-    <path d="M21.5 14a4 4 0 1 0 0 7a3.2 3.2 0 1 1 0-7z" fill="#fff3cf" />
-    <path
-      d="M16 23.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"
-      fill="#fff3cf"
-    />
-  </svg>
+  <img src="/favicon.png" alt="" width={size} height={size} />
 );
 
 /** A spellbook, shut, with a crescent moon and a star on its cover. */
