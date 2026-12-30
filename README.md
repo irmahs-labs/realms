@@ -44,7 +44,7 @@ The potion books, on the server, are copied once by `scripts/import-potions.sh` 
 
 The dragon realm, at `/court-of-draconia`, from the Elemental Magic System. Every visitor can become a **draconoid**, half human and half dragon: a name, an element (earth, water, fire or air), a light or dark affinity, and a basic magic role (wayfarer, guardian, artificer, seer, illusionist or summoner). Light moves outward (growth, release, radiance), dark inward (depth, density, what is hidden); every light power has a mirrored dark one. Every draconoid starts at **bronze**; silver, gold and multichrome come later.
 
-- **The Court** (`/court-of-draconia`): your draconoid, the six original elemental wielders (Queen Ljósa, King Tenebrus, and a dragon ruler for each season: Chunlin, Žarko, Ehecatl and Himani), and how the magic works.
+- **The Court** (`/court-of-draconia`): your draconoid, the six original elemental wielders (the two rulers, Queen Ljósa and King Tenebrus, and their four advisors, one for each season: Chunlin, Žarko, Ehecatl and Himani), and how the magic works.
 - **Your draconoid** (`/court-of-draconia/draconoid`): make or remake it, with a live card of its emblem, powers, skills and duo ultimates. Saving takes an irmahs.dev account; each account has one draconoid.
 - **The hall** (`/court-of-draconia/hall`): everyone's draconoids, newest first, by element and affinity. With a draconoid of your own, pick anyone of the other affinity to unleash a duo ultimate with them. Admins (Alma Housila's `APP_ACCESS` list in irmahs-labs/auth, as for Mini Games) can take one down.
 - **Duo ultimates** (`/court-of-draconia/ultimates`): the sixteen catastrophes a light and a dark draconoid unleash together, light element down the side, dark across the top.
