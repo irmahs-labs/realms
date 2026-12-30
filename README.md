@@ -1,6 +1,6 @@
 # Realms
 
-Worlds to step into, at [realms.irmahs.dev](https://realms.irmahs.dev). The hub at `/` has one card per realm, and each realm has its pages at `/<realm>/…`.
+Worlds to step into, at [realms.irmahs.dev](https://realms.irmahs.dev). The hub at `/` is a ring of floating islands, one per realm, and the one in front dresses the whole page in its own style, and each realm has its pages at `/<realm>/…`.
 
 ## Book of Shadows
 

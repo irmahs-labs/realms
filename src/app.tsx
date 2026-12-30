@@ -1,15 +1,17 @@
-import { Suspense, useEffect, useLayoutEffect } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect } from "react";
 import type { ReactNode } from "react";
 
 import { RealmsIcon } from "./components/app-icons";
 import { Footer } from "./components/footer";
 import { Header } from "./components/header";
 import { RealmHeader } from "./components/realm-header";
-import { Hub } from "./hub";
 import { APP_NAME } from "./lib/brand";
 import { useCopy, useLanguage } from "./lib/language";
 import { Link, usePath, withoutTrailingSlashes } from "./lib/router";
 import { findPage, preloadRealm } from "./realms";
+
+// The hub's letters, styles and pictures are its own, so no other page loads them
+const Hub = lazy(() => import("./hub"));
 
 const NOT_FOUND = {
   en: {
@@ -53,7 +55,11 @@ const PageAt = ({ path }: { path: string }): ReactNode => {
   // A realm can have a look of its own: its stylesheet goes by the realm
   // named on <html>, which index.html sets before the first paint
   useLayoutEffect(() => {
-    document.documentElement.dataset.realm = realm?.slug ?? "";
+    if (realm) {
+      document.documentElement.dataset.realm = realm.slug;
+    } else {
+      delete document.documentElement.dataset.realm;
+    }
   }, [realm]);
 
   // Once a realm's page is open, its other pages load while the browser
@@ -69,7 +75,11 @@ const PageAt = ({ path }: { path: string }): ReactNode => {
   }, [realm]);
 
   if (path === "/") {
-    return <Hub />;
+    return (
+      <Suspense fallback={<main className="hub-loading" aria-busy="true" />}>
+        <Hub />
+      </Suspense>
+    );
   }
 
   if (!found) {

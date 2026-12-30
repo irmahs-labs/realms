@@ -1,237 +1,375 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
-import { HubHeader } from "./components/hub-header";
-import { ISLANDS, turnTo, wrap } from "./hub/islands";
-import type { Sky } from "./hub/sky";
+import { ISLANDS, islandAt, nameParts, wrap } from "./hub/islands";
+import type { Island } from "./hub/islands";
+import { createPainting } from "./hub/painting";
+import type { Painting } from "./hub/painting";
 import { APP_NAME } from "./lib/brand";
-import { Icon } from "./lib/icon";
 import { Link } from "./lib/router";
-import { useTheme } from "./lib/theme";
-import { REALMS } from "./realms";
+import { accountUrl, firstName, useSession } from "./lib/session";
+import { chooseTheme, useTheme } from "./lib/theme";
+
+import "@fontsource/alegreya/latin-600-italic.css";
+import "@fontsource/cormorant/latin-500.css";
+import "@fontsource/jost/latin-400.css";
+import "@fontsource/jost/latin-500.css";
+import "@fontsource/manufacturing-consent/latin-400.css";
+import "@fontsource/playfair-display/latin-400.css";
+import "@fontsource/vollkorn/latin-500-italic.css";
+import "@fontsource/vollkorn/latin-700.css";
+import "@fontsource-variable/playfair/opsz-italic.css";
+import "./hub/hub.css";
 
 /**
- * The front page: the realms float in the sky as toy islands on a ring. The
- * arrows, the dots, a swipe or a tap on an island turn it; the island facing
- * you wakes when hovered or tapped. Three.js loads only here, after the page
- * is drawn. Where WebGL isn't available, the realms are listed as cards.
+ * The front page: the realms float in a ring as painted islands, and the one
+ * in front makes the whole page its own: the scene, the letters, the
+ * buttons. The arrows, the dots, a drag, a flick or a tap on an island turn
+ * the ring. The scene itself is src/hub/painting.ts.
  *
  * The hub is in English for now.
  */
 const COUNT = ISLANDS.length;
 
-// Three.js comes with the sky, so it loads only on the hub
-const loadSky = () => import("./hub/sky");
-
-const Arrow = ({ back }: { back?: boolean }) => (
+const Drawing = ({
+  children,
+  className,
+  viewBox = "0 0 24 24",
+}: {
+  children: ReactNode;
+  className?: string;
+  viewBox?: string;
+}) => (
   <svg
     aria-hidden="true"
+    className={className}
     fill="none"
-    height="22"
     stroke="currentColor"
     strokeLinecap="round"
     strokeLinejoin="round"
-    strokeWidth="2"
-    viewBox="0 0 24 24"
-    width="22"
+    strokeWidth="1.6"
+    viewBox={viewBox}
   >
-    <path d={back ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
+    {children}
   </svg>
 );
 
-/** The cards the hub showed before the sky: kept for when WebGL isn't there. */
-const RealmCards = () => (
-  <main className="page">
-    <ul className="realm-list">
-      {REALMS.map((realm) => (
-        <li key={realm.slug}>
-          <Link className="realm-card" href={`/${realm.slug}`}>
-            <span className="legend">{realm.legend}</span>
-            <realm.Icon />
-            <h2 className="display realm-card__name">
-              {realm.name.en}
-              <Icon name="arrow" size={20} />
-            </h2>
-            <p className="realm-card__blurb">{realm.blurb.en}</p>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  </main>
+const SUN =
+  "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4";
+
+const MOON = "M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z";
+
+const ThemeTool = () => {
+  const theme = useTheme();
+  const next = theme === "dark" ? "light" : "dark";
+  const label = `Switch to ${next} mode`;
+
+  return (
+    <button
+      aria-label={label}
+      className="tool t-theme"
+      onClick={() => chooseTheme(next)}
+      title={label}
+      type="button"
+    >
+      <Drawing>
+        <path d={theme === "dark" ? SUN : MOON} />
+      </Drawing>
+    </button>
+  );
+};
+
+/** To the IrmaHS Labs account page: a figure, or the person's own picture. */
+const AccountTool = () => {
+  const user = useSession();
+  const label = user ? `Signed in as ${firstName(user)}` : "Sign in";
+
+  return (
+    <a
+      aria-label={label}
+      className="tool t-user"
+      href={accountUrl(window.location.href)}
+      title={label}
+    >
+      {user?.image ? (
+        // Google's picture host refuses requests that carry a referrer
+        <img
+          alt=""
+          className="face"
+          referrerPolicy="no-referrer"
+          src={user.image}
+        />
+      ) : (
+        <Drawing>
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20.5c0-4.2 3.2-6.5 7.5-6.5s7.5 2.3 7.5 6.5" />
+        </Drawing>
+      )}
+    </a>
+  );
+};
+
+/** The controls at the top: home, the name, the theme and the account. */
+const Top = ({ here }: { here: number }) => (
+  <header className="top">
+    <a
+      aria-label="Back to irmahs.dev"
+      className="tool t-home"
+      href="https://irmahs.dev"
+      title="Back to irmahs.dev"
+    >
+      <Drawing>
+        <path d="M3.5 11 12 3.8 20.5 11M5.8 9.3V20h12.4V9.3M10 20v-5.5h4V20" />
+      </Drawing>
+    </a>
+    <h1 className="logo">{APP_NAME}</h1>
+    <span aria-hidden="true" className="count">
+      {`0${here + 1} / 0${COUNT}`}
+    </span>
+    <div className="tools">
+      <ThemeTool />
+      <AccountTool />
+    </div>
+  </header>
 );
 
-export const Hub = () => {
-  const theme = useTheme();
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const sky = useRef<Sky | null>(null);
-  // Where the ring was turned to before the sky had loaded
-  const turned = useRef(0);
-  const [step, setStep] = useState(0);
-  const [state, setState] = useState<"waking" | "ready" | "failed">("waking");
-  useEffect(() => {
-    let cancelled = false;
-    let built: Sky | null = null;
+/** The realm in front: its name, and the way in or that there is none yet. */
+const Card = ({ island }: { island: Island }) => {
+  const [lead, last] = nameParts(island.name);
 
-    const wake = async () => {
-      try {
-        const { createSky } = await loadSky();
+  return (
+    <div className="card">
+      <h2 aria-live="polite" className="name">
+        <span>{lead}</span> <span>{last}</span>
+      </h2>
+      {island.href ? (
+        <div className="go">
+          <Link className="visit" href={island.href}>
+            Visit realm{" "}
+            <Drawing>
+              <path d="M3 12h18M14 5l7 7-7 7" />
+            </Drawing>
+          </Link>
+        </div>
+      ) : (
+        <p className="busy">
+          <span className="soon">
+            <Drawing>
+              <rect height="10.5" rx="1.5" width="14" x="5" y="10.5" />
+              <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 15v2.5" />
+            </Drawing>
+            Under construction
+          </span>
+        </p>
+      )}
+      {island.quiz ? (
+        <div className="ask">
+          <span className="rule" />
+          <a className="quiz" href={island.quiz}>
+            Take the quiz
+          </a>
+        </div>
+      ) : null}
+    </div>
+  );
+};
 
-        if (cancelled || !canvas.current) {
-          return;
-        }
+const Turn = ({
+  label,
+  long,
+  onClick,
+  short,
+  side,
+}: {
+  label: string;
+  /** The arrow's two drawings: each look shows the one that suits it. */
+  long: string;
+  onClick: () => void;
+  short: string;
+  side: "next" | "prev";
+}) => (
+  <button
+    aria-label={label}
+    className={`turn ${side}`}
+    onClick={onClick}
+    type="button"
+  >
+    <Drawing className="short">
+      <path d={short} />
+    </Drawing>
+    <Drawing className="long" viewBox="0 0 120 24">
+      <path d={long} />
+    </Drawing>
+  </button>
+);
 
-        built = createSky(canvas.current, {
-          islands: ISLANDS,
-          onPick: (index) => setStep((now) => turnTo(now, index, COUNT)),
-          onSwipe: (direction) => setStep((now) => now + direction),
-          reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches,
-          // The theme the page opened in, so the sky doesn't fade into it
-          theme:
-            document.documentElement.dataset.theme === "dark"
-              ? "dark"
-              : "light",
-        });
-        built?.turn(turned.current);
-        sky.current = built;
-        setState(built ? "ready" : "failed");
-      } catch {
-        if (!cancelled) {
-          setState("failed");
-        }
-      }
-    };
-
-    // wake() catches its own failures
-    void wake();
-
-    return () => {
-      cancelled = true;
-      built?.dispose();
-      sky.current = null;
-    };
-  }, []);
-
-  // The sky follows the ring's step and the theme
-  useEffect(() => {
-    turned.current = step;
-    sky.current?.turn(step);
-  }, [step]);
-  useEffect(() => sky.current?.setTheme(theme), [theme]);
-
-  // The arrow keys turn the ring, unless someone is typing
+/** The arrow keys turn the ring, unless someone is typing. */
+const useArrowKeys = (turn: (by: number) => void) => {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (
-        event.target instanceof HTMLElement &&
-        event.target.closest("input, textarea, select")
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        (event.target instanceof HTMLElement &&
+          event.target.closest("input, textarea, select"))
       ) {
         return;
       }
 
       if (event.key === "ArrowLeft") {
-        setStep((now) => now - 1);
+        turn(-1);
       } else if (event.key === "ArrowRight") {
-        setStep((now) => now + 1);
+        turn(1);
       }
     };
 
     window.addEventListener("keydown", onKey);
 
     return () => window.removeEventListener("keydown", onKey);
+  }, [turn]);
+};
+
+const Hub = () => {
+  const theme = useTheme();
+  const view = useRef<HTMLDivElement>(null);
+  const tag = useRef<HTMLSpanElement>(null);
+  const bar = useRef<HTMLElement>(null);
+  const painting = useRef<Painting | null>(null);
+  // The realm chosen, and the one whose words are showing: a chosen realm's
+  // words come in once its scene has mostly arrived
+  const [here, setHere] = useState(() => islandAt(window.location.hash));
+  const chosen = useRef(here);
+  const [isChanging, setIsChanging] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [showsHint, setShowsHint] = useState(false);
+
+  useEffect(() => {
+    if (!view.current || !tag.current) {
+      return;
+    }
+
+    const made = createPainting({
+      calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      first: chosen.current,
+      night: document.documentElement.dataset.theme === "dark",
+      onArrive: (index) => {
+        setHere(index);
+        setIsChanging(false);
+      },
+      onChoose: (index) => {
+        chosen.current = index;
+        setIsChanging(true);
+        setShowsHint(false);
+        // So that coming back from a realm finds its island in front
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `#${ISLANDS[index]?.slug ?? ""}`
+        );
+      },
+      onLoad: (share) =>
+        bar.current?.style.setProperty("--done", String(share)),
+      onOpen: () => {
+        setIsOpen(true);
+        setShowsHint(true);
+      },
+      onTouch: () => setShowsHint(false),
+      tag: tag.current,
+      view: view.current,
+    });
+
+    painting.current = made;
+
+    return () => {
+      made.dispose();
+      painting.current = null;
+    };
   }, []);
 
-  if (state === "failed") {
-    return (
-      <>
-        <HubHeader name={APP_NAME} />
-        <RealmCards />
-      </>
-    );
-  }
+  useEffect(() => painting.current?.setNight(theme === "dark"), [theme]);
 
-  const facing = wrap(step, COUNT);
-  const island = ISLANDS[facing];
+  useEffect(() => {
+    if (!showsHint) {
+      return;
+    }
+
+    const id = window.setTimeout(() => setShowsHint(false), 5200);
+
+    return () => window.clearTimeout(id);
+  }, [showsHint]);
+
+  useEffect(() => {
+    const onHash = () => painting.current?.go(islandAt(window.location.hash));
+
+    window.addEventListener("hashchange", onHash);
+
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  const turn = useCallback(
+    (by: number) => painting.current?.go(wrap(chosen.current + by, COUNT)),
+    []
+  );
+
+  useArrowKeys(turn);
+
+  const island = ISLANDS[here];
+
+  if (!island) {
+    return null;
+  }
 
   return (
     <div className="hub">
-      <HubHeader name={APP_NAME} />
-      <main className="hub__sky">
-        {/* The sky is a picture: the names and buttons below say it all */}
-        <div aria-hidden="true" className="hub__canvas">
-          <canvas ref={canvas} />
-        </div>
-        {state === "waking" ? (
-          <p className="hub__waking">waking up the sky…</p>
-        ) : null}
-        <div className="hub__hud">
-          <div className="hub__row">
-            <button
-              aria-label="Previous realm"
-              className="round-btn"
-              onClick={() => setStep((now) => now - 1)}
-              type="button"
-            >
-              <Arrow back />
-            </button>
-            <div className="hub__card">
-              <h2 aria-live="polite" className="hub__name">
-                {island?.name}
-              </h2>
-              {island?.href ? (
-                <Link
-                  className="btn btn--primary hub__visit"
-                  href={island.href}
-                >
-                  visit realm
-                </Link>
-              ) : (
-                <span className="hub__soon">
-                  <svg
-                    aria-hidden="true"
-                    fill="none"
-                    height="18"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                    width="18"
-                  >
-                    <path d="M12 3l10 17H2z" />
-                    <path d="M12 10v4M12 17.5v.01" />
-                  </svg>
-                  under construction
-                </span>
-              )}
-              {island?.quiz ? (
-                <a className="hub__quiz" href={island.quiz}>
-                  take the quiz
-                </a>
-              ) : null}
-            </div>
-            <button
-              aria-label="Next realm"
-              className="round-btn"
-              onClick={() => setStep((now) => now + 1)}
-              type="button"
-            >
-              <Arrow />
-            </button>
-          </div>
-          <div className="hub__dots">
+      {/* The scene is a picture: the names and buttons say it all */}
+      <div aria-hidden="true" className="view" ref={view} />
+      <div
+        className={`stage${theme === "dark" ? " night" : ""}${isChanging ? " swap" : ""}`}
+        data-realm={island.look}
+      >
+        <Top here={here} />
+        <main className="hud">
+          <Card island={island} />
+          <Turn
+            label="Previous realm"
+            long="M118 12H2M12 2 2 12l10 10"
+            onClick={() => turn(-1)}
+            short="M15.5 4l-8 8 8 8"
+            side="prev"
+          />
+          <div className="dots">
             {ISLANDS.map((one, index) => (
               <button
-                aria-current={index === facing}
+                aria-current={index === here}
                 aria-label={one.name}
-                className="hub__dot"
-                key={one.kind}
-                onClick={() => setStep((now) => turnTo(now, index, COUNT))}
+                className="dot"
+                key={one.slug}
+                onClick={() => painting.current?.go(index)}
                 type="button"
-              />
+              >
+                <i />
+                <span aria-hidden="true">{one.name}</span>
+              </button>
             ))}
           </div>
-        </div>
-      </main>
+          <Turn
+            label="Next realm"
+            long="M2 12h116M108 2l10 10-10 10"
+            onClick={() => turn(1)}
+            short="M8.5 4l8 8-8 8"
+            side="next"
+          />
+        </main>
+      </div>
+      <p className={`hint${showsHint ? "" : " gone"}`}>Drag to turn the ring</p>
+      <span aria-hidden="true" className="hint tag gone" ref={tag} />
+      <div aria-hidden="true" className={`wait${isOpen ? " gone" : ""}`}>
+        <span>{APP_NAME}</span>
+        <i ref={bar} />
+      </div>
     </div>
   );
 };
+
+export default Hub;

@@ -1,31 +1,27 @@
 import { REALMS } from "../realms";
 
 /**
- * The islands floating in the hub's sky, in the order the carousel turns
- * through them: the realms you can step into, then the ones still being
- * built. The hub is in English for now, so names here are English only.
+ * The islands floating in the hub, in the order the ring turns through them:
+ * the realms you can step into, then the ones still being built. The hub is
+ * in English for now, so names here are English only.
  */
-export type IslandKind =
-  | "court-of-draconia"
-  | "book-of-shadows"
-  | "meadow-of-faeoria"
-  | "kingdom-of-angkoria"
-  | "cove-of-meridia";
 
-/** How an island still being built shows it: a board, a crane, barricades. */
-export type Construction = "board" | "crane" | "barricades";
+/**
+ * What a realm makes of the whole scene: Draconia's marble and gold, the Book
+ * of Shadows' cut paper, Faeoria's felt, Angkoria's sunset, Meridia's crystal.
+ * These short names are also in the pictures' file names (src/hub/art).
+ */
+export type Look = "dra" | "sha" | "fae" | "ang" | "mer";
 
 export interface Island {
-  kind: IslandKind;
+  look: Look;
+  /** Its name in the address, "/#cove-of-meridia". */
+  slug: string;
   name: string;
-  /** Where "visit realm" goes; none while the realm is being built. */
+  /** Where "Visit realm" goes; none while the realm is being built. */
   href?: string;
   /** A quiz that goes with the realm, on Mini Games. */
   quiz?: string;
-  construction?: Construction;
-  /** The grass on top and the earth under it. */
-  top: number;
-  earth: number;
 }
 
 const realmName = (slug: string) =>
@@ -33,44 +29,38 @@ const realmName = (slug: string) =>
 
 export const ISLANDS: readonly Island[] = [
   {
-    earth: 0x4e_61_52,
     href: "/court-of-draconia",
-    kind: "court-of-draconia",
+    look: "dra",
     name: realmName("court-of-draconia"),
-    top: 0xaf_c5_84,
+    slug: "court-of-draconia",
   },
   {
-    earth: 0x3b_4a_42,
     href: "/book-of-shadows",
-    kind: "book-of-shadows",
+    look: "sha",
     name: realmName("book-of-shadows"),
     quiz: "https://minigames.irmahs.dev/quizzes/what-type-of-witch",
-    top: 0x9e_b2_7a,
+    slug: "book-of-shadows",
   },
-  {
-    construction: "board",
-    earth: 0x4e_61_52,
-    kind: "meadow-of-faeoria",
-    name: "Meadow of Faeoria",
-    top: 0xc9_d6_8f,
-  },
-  {
-    construction: "crane",
-    earth: 0x40_50_45,
-    kind: "kingdom-of-angkoria",
-    name: "Kingdom of Angkoria",
-    top: 0xd4_dd_9c,
-  },
-  {
-    construction: "barricades",
-    earth: 0x4e_61_52,
-    kind: "cove-of-meridia",
-    name: "Cove of Meridia",
-    top: 0xf2_d2_7a,
-  },
+  { look: "fae", name: "Meadow of Faeoria", slug: "meadow-of-faeoria" },
+  { look: "ang", name: "Kingdom of Angkoria", slug: "kingdom-of-angkoria" },
+  { look: "mer", name: "Cove of Meridia", slug: "cove-of-meridia" },
 ];
 
-/** The island at turn `step` of the carousel, which turns forever both ways. */
+/** The island an address's fragment names, or the first. */
+export const islandAt = (hash: string): number =>
+  Math.max(
+    0,
+    ISLANDS.findIndex((island) => `#${island.slug}` === hash)
+  );
+
+/** "Court of Draconia" → "Court of" and "Draconia": a look may dress each. */
+export const nameParts = (name: string): readonly [string, string] => {
+  const space = name.lastIndexOf(" ");
+
+  return [name.slice(0, Math.max(0, space)), name.slice(space + 1)];
+};
+
+/** The island at turn `step` of the ring, which turns forever both ways. */
 export const wrap = (step: number, count: number): number =>
   ((step % count) + count) % count;
 
