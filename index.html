@@ -31,6 +31,10 @@
         document.documentElement.dataset.theme = "light";
       }
     </script>
+    <!-- The realm this address is in, for its own look (src/app.tsx keeps it) -->
+    <script>
+      document.documentElement.dataset.realm = location.pathname.split("/")[1];
+    </script>
     <!-- The language, English or French, shared by every irmahs.dev app:
          src/lib/language.ts keeps it. -->
     <script>

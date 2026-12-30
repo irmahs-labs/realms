@@ -1,199 +1,389 @@
 import { useLanguage } from "../../lib/language";
 import { Link } from "../../lib/router";
+import chunlin from "./art/chunlin.webp";
+import ehecatl from "./art/ehecatl.webp";
+import himani from "./art/himani.webp";
+import island from "./art/island.webp";
+import ljosa from "./art/ljosa.webp";
+import tenebrus from "./art/tenebrus.webp";
+import zarko from "./art/zarko.webp";
 import { DraconoidCard } from "./draconoid-card";
-import { CourtSeal } from "./emblem";
-import { COURT, ELEMENT_INFO } from "./magic";
+import { Emblem, Medallion } from "./emblem";
+import { AFFINITY_INFO, COURT } from "./magic";
+import type { CourtId, CourtMember, Words } from "./magic";
+import { RoleSign } from "./role-sign";
+import { ELEMENTS, TIERS } from "./rules";
 import type { Element } from "./rules";
 import { useHall } from "./use-hall";
+import type { HallState } from "./use-hall";
 
 const COPY = {
   en: {
-    become: "become a draconoid",
-    change: "change your draconoid",
-    courtLead:
-      "The six original elemental wielders: a light queen and a dark king, and a dragon ruler for each season, each holding a title from their own region. Every member belongs to the dragon family.",
-    courtTitle: "The Court",
-    hall: "meet everyone’s draconoids",
-    layers: [
-      ["Element", "the form your magic takes: earth, water, fire or air."],
-      [
-        "Affinity",
-        "light moves outward (growth, release, radiance), dark inward (depth, density, what is hidden). Every light power has a mirrored dark one.",
-      ],
-      [
-        "Role",
-        "your basic magic, the same for every element: wayfarer, guardian, artificer, seer, illusionist or summoner.",
-      ],
-      [
-        "Tier",
-        "your mastery: bronze, silver, gold, then multichrome. Every draconoid starts at bronze.",
-      ],
-    ],
+    become: "Become a draconoid",
+    change: "Change your draconoid",
+    hall: "Meet everyone’s draconoids",
+    island:
+      "A pale faerie dragon lies on a carved disc of the four elements and looks down at a great dark dragon",
+    lead: "Two rulers, four elements, and a place for you among the draconoids: half human, half dragon.",
+    layers: {
+      affinity:
+        "Light moves outward (growth, release, radiance), dark inward (depth, density, what is hidden). Every light power has a mirrored dark one.",
+      element:
+        "The form your magic takes: jade earth, lapis water, jasper fire or onyx air.",
+      role: "Your basic magic, the same for every element: wayfarer, guardian, artificer, seer, illusionist or summoner.",
+      tier: "Your mastery: bronze, silver, gold, then multichrome. Every draconoid starts at bronze.",
+    },
     magicTitle: "How magic works",
+    names: {
+      affinity: "Affinity",
+      element: "Element",
+      role: "Role",
+      tier: "Tier",
+    },
     noHall:
       "The hall can’t be reached right now, so your draconoid can’t be shown.",
-    none: "Every visitor can become a draconoid: half human, half dragon, with an element, an affinity and a role of their own.",
-    seasons: "The seasons",
-    sub: "the dragon realm: make your draconoid, and meet everyone else’s",
-    title: "title",
-    yoursTitle: "Your draconoid",
+    rulers: "The king and the queen",
+    seasonsLead:
+      "Each holds a title from their own region, and one of the four elements.",
+    seasonsTitle: "A ruler for every season",
+    title: "Court of Draconia",
+    ultimates: "See the duo ultimates",
+    yours: "Your draconoid",
   },
   fr: {
-    become: "devenir draconoïde",
-    change: "changer votre draconoïde",
-    courtLead:
-      "Les six premiers maîtres des éléments : une reine de lumière et un roi d’ombre, et un souverain dragon pour chaque saison, chacun portant un titre de sa propre région. Tous font partie de la famille des dragons.",
-    courtTitle: "La Cour",
-    hall: "rencontrer les draconoïdes de tout le monde",
-    layers: [
-      ["Élément", "la forme que prend votre magie : terre, eau, feu ou air."],
-      [
-        "Affinité",
-        "la lumière va vers l’extérieur (croissance, libération, rayonnement), l’ombre vers l’intérieur (profondeur, densité, ce qui est caché). Chaque pouvoir de lumière a son reflet d’ombre.",
-      ],
-      [
-        "Rôle",
-        "votre magie de base, la même pour chaque élément : nomade, sentinelle, alchimiste, oracle, illusionniste ou mage d’invocation.",
-      ],
-      [
-        "Rang",
-        "votre maîtrise : bronze, argent, or, puis multichrome. Chaque draconoïde commence au bronze.",
-      ],
-    ],
+    become: "Devenir draconoïde",
+    change: "Changer votre draconoïde",
+    hall: "Rencontrer les draconoïdes de tout le monde",
+    island:
+      "Un pâle dragon féerique, couché sur un disque sculpté des quatre éléments, regarde un grand dragon sombre",
+    lead: "Deux souverains, quatre éléments, et une place pour vous parmi les draconoïdes : mi-humains, mi-dragons.",
+    layers: {
+      affinity:
+        "La lumière va vers l’extérieur (croissance, libération, rayonnement), l’ombre vers l’intérieur (profondeur, densité, ce qui est caché). Chaque pouvoir de lumière a son reflet d’ombre.",
+      element:
+        "La forme que prend votre magie : terre de jade, eau de lapis, feu de jaspe ou air d’onyx.",
+      role: "Votre magie de base, la même pour chaque élément : nomade, sentinelle, alchimiste, oracle, illusionniste ou mage d’invocation.",
+      tier: "Votre maîtrise : bronze, argent, or, puis multichrome. Chaque draconoïde commence au bronze.",
+    },
     magicTitle: "Comment marche la magie",
+    names: {
+      affinity: "Affinité",
+      element: "Élément",
+      role: "Rôle",
+      tier: "Rang",
+    },
     noHall:
       "La salle est injoignable pour le moment : votre draconoïde ne peut pas s’afficher.",
-    none: "Chaque visiteur peut devenir draconoïde : mi-humain, mi-dragon, avec un élément, une affinité et un rôle bien à soi.",
-    seasons: "Les saisons",
-    sub: "le royaume des dragons : créez votre draconoïde, et rencontrez ceux des autres",
-    title: "titre",
-    yoursTitle: "Votre draconoïde",
+    rulers: "Le roi et la reine",
+    seasonsLead:
+      "Chacun porte un titre de sa propre région, et l’un des quatre éléments.",
+    seasonsTitle: "Un souverain pour chaque saison",
+    title: "Cour de Draconia",
+    ultimates: "Voir les ultimes en duo",
+    yours: "Votre draconoïde",
   },
 };
 
-/** The elements by their seasons, spring to winter. */
-const SEASON_ORDER: readonly Element[] = ["earth", "fire", "air", "water"];
+interface Statue {
+  src: string;
+  width: number;
+  height: number;
+  alt: Words;
+}
 
-/** Your draconoid, or the way to become one. */
-const Yours = () => {
+/** Each member's statue, by their id in COURT. */
+const STATUES = {
+  chunlin: {
+    alt: {
+      en: "A green jade Qilin with an ivory mane lifts a hoof towards an orb wrapped in plum blossoms",
+      fr: "Un Qilin de jade vert à la crinière d’ivoire lève un sabot vers un orbe entouré de fleurs de prunier",
+    },
+    height: 791,
+    src: chunlin,
+    width: 1200,
+  },
+  ehecatl: {
+    alt: {
+      en: "A honey onyx feathered serpent spreads its wings beside an orb of wind and autumn leaves",
+      fr: "Un serpent à plumes d’onyx miel déploie ses ailes près d’un orbe de vent et de feuilles d’automne",
+    },
+    height: 1202,
+    src: ehecatl,
+    width: 1200,
+  },
+  himani: {
+    alt: {
+      en: "A lapis blue sea serpent with a fin-like hood and a pearl crown coils around a whirling wave",
+      fr: "Un serpent de mer bleu lapis, à la coiffe en nageoire et à la couronne de perles, s’enroule autour d’une vague",
+    },
+    height: 1204,
+    src: himani,
+    width: 1199,
+  },
+  ljosa: {
+    alt: {
+      en: "An ivory faerie dragon with gold-veined wings raises a golden star",
+      fr: "Un dragon féerique d’ivoire aux ailes veinées d’or lève une étoile dorée",
+    },
+    height: 741,
+    src: ljosa,
+    width: 1200,
+  },
+  tenebrus: {
+    alt: {
+      en: "A black stone dragon with curled horns and a gold leaf crown raises a dark orb",
+      fr: "Un dragon de pierre noire aux cornes enroulées et à la couronne de feuilles d’or lève un orbe sombre",
+    },
+    height: 1199,
+    src: tenebrus,
+    width: 1200,
+  },
+  zarko: {
+    alt: {
+      en: "A red jasper wyvern in flight breathes a stream of fire",
+      fr: "Une vouivre de jaspe rouge en plein vol crache un jet de feu",
+    },
+    height: 786,
+    src: zarko,
+    width: 1200,
+  },
+} satisfies Record<CourtId, Statue>;
+
+/** "Gongzhu of spring": what comes after a season ruler's title. */
+const OF_SEASON = {
+  air: { en: "of autumn", fr: "de l’automne" },
+  earth: { en: "of spring", fr: "du printemps" },
+  fire: { en: "of summer", fr: "de l’été" },
+  water: { en: "of winter", fr: "de l’hiver" },
+} satisfies Record<Element, Words>;
+
+/** The king first, so he and the queen look at each other. */
+const RULERS = (["dark", "light"] as const).flatMap((affinity) =>
+  COURT.filter((member) => member.wields === affinity).map((member) => ({
+    affinity,
+    member,
+  }))
+);
+
+/** The four season rulers, spring to winter. */
+const SEASON_RULERS = (["earth", "fire", "air", "water"] as const).flatMap(
+  (element) =>
+    COURT.filter((member) => member.wields === element).map((member) => ({
+      element,
+      member,
+    }))
+);
+
+const StatueImage = ({ member }: { member: CourtMember }) => {
   const language = useLanguage();
-  const t = COPY[language];
-  const { hall } = useHall();
+  const statue = STATUES[member.id];
+
+  return (
+    <img
+      src={statue.src}
+      width={statue.width}
+      height={statue.height}
+      alt={statue.alt[language]}
+      loading="lazy"
+    />
+  );
+};
+
+/** What a member is and where from: "Qilin · Drake · East Asia". */
+const What = ({ member }: { member: CourtMember }) => {
+  const language = useLanguage();
+
+  return (
+    <p>
+      {member.species[language]} · {member.creature[language]} ·{" "}
+      {member.origin[language]}
+    </p>
+  );
+};
+
+/** Under the realm's name: the way to become a draconoid, or to yours. */
+const Yours = ({ hall }: { hall: HallState["hall"] }) => {
+  const t = COPY[useLanguage()];
 
   if (hall === undefined) {
-    return <p className="hint" aria-busy="true" />;
+    return <p className="court-hero__go" aria-busy="true" />;
   }
 
   if (hall === null) {
     return <p className="hint">{t.noHall}</p>;
   }
 
-  if (hall.mine) {
-    return (
-      <DraconoidCard draconoid={hall.mine} size="large">
-        <Link href="/court-of-draconia/draconoid" className="btn">
-          {t.change}
-        </Link>
-        <Link href="/court-of-draconia/hall" className="btn">
-          {t.hall}
-        </Link>
-      </DraconoidCard>
-    );
-  }
-
   return (
-    <div className="stack court-yours__none">
-      <p>{t.none}</p>
-      <Link
-        href="/court-of-draconia/draconoid"
-        className="btn btn--primary court-yours__go"
-      >
-        {t.become}
+    <div className="court-hero__go">
+      <Link href="/court-of-draconia/draconoid" className="btn btn--primary">
+        {hall.mine ? t.change : t.become}
+      </Link>
+      <Link href="/court-of-draconia/hall" className="btn">
+        {t.hall}
       </Link>
     </div>
   );
 };
 
-/** The Court of Draconia's first page: you, the Court, and how its magic works. */
+const Magic = () => {
+  const t = COPY[useLanguage()];
+
+  return (
+    <section
+      className="court-section court-magic stone--black"
+      aria-labelledby="court-magic"
+    >
+      <div className="draconia-wrap">
+        <h2 id="court-magic" className="display draconia-title">
+          {t.magicTitle}
+        </h2>
+        <ul className="court-layers">
+          <li>
+            <div className="court-layers__art">
+              {ELEMENTS.map((element) => (
+                <Medallion key={element} element={element} />
+              ))}
+            </div>
+            <h3 className="display">{t.names.element}</h3>
+            <p>{t.layers.element}</p>
+          </li>
+          <li>
+            <div className="court-layers__art">
+              <Medallion element="air" affinity="light" />
+              <Medallion element="air" affinity="dark" />
+            </div>
+            <h3 className="display">{t.names.affinity}</h3>
+            <p>{t.layers.affinity}</p>
+          </li>
+          <li>
+            <div className="court-layers__art">
+              <RoleSign role="wayfarer" />
+              <RoleSign role="seer" />
+              <RoleSign role="guardian" />
+            </div>
+            <h3 className="display">{t.names.role}</h3>
+            <p>{t.layers.role}</p>
+          </li>
+          <li>
+            <div className="court-layers__art">
+              {TIERS.map((tier) => (
+                <Emblem
+                  key={tier}
+                  element="fire"
+                  affinity="light"
+                  tier={tier}
+                  size={62}
+                />
+              ))}
+            </div>
+            <h3 className="display">{t.names.tier}</h3>
+            <p>{t.layers.tier}</p>
+          </li>
+        </ul>
+        <Link href="/court-of-draconia/ultimates" className="btn btn--primary">
+          {t.ultimates}
+        </Link>
+      </div>
+    </section>
+  );
+};
+
+/** The Court of Draconia's first page: the Court, and how its magic works. */
 const Court = () => {
   const language = useLanguage();
   const t = COPY[language];
+  const { hall } = useHall();
 
   return (
-    <main className="page">
-      <p className="page__sub">{t.sub}</p>
+    <main className="court">
+      <div className="court-hero">
+        <div className="draconia-wrap court-hero__row">
+          <div className="court-hero__text">
+            <h2 className="display court-hero__title">{t.title}</h2>
+            <p className="draconia-lead">{t.lead}</p>
+            <Yours hall={hall} />
+          </div>
+          <img
+            className="court-hero__island"
+            src={island}
+            width={1100}
+            height={1113}
+            alt={t.island}
+          />
+        </div>
+      </div>
 
-      <section className="panel court-panel" aria-labelledby="court-yours">
-        <span className="legend">your-draconoid.png</span>
-        <h2 id="court-yours" className="display court-panel__title">
-          {t.yoursTitle}
-        </h2>
-        <Yours />
-      </section>
-
-      <section className="panel court-panel" aria-labelledby="court-court">
-        <span className="legend">the-court.txt</span>
-        <h2 id="court-court" className="display court-panel__title">
-          {t.courtTitle}
-        </h2>
-        <p className="court-panel__lead">{t.courtLead}</p>
-        <ul className="court-members">
-          {COURT.map((member) => (
-            <li key={member.id} className="court-member">
-              <CourtSeal wields={member.wields} size={64} />
-              <div className="court-member__text">
-                <p className="kicker">
-                  {member.title[language]}
-                  {member.season ? ` · ${member.season[language]}` : null}
-                </p>
-                <h3 className="display court-member__name">{member.name}</h3>
-                <p className="court-member__what">
-                  {member.species[language]} · {member.creature[language]} ·{" "}
-                  {member.origin[language]}
-                </p>
-                <p className="court-member__meaning">
-                  {member.nameMeaning[language]}
-                </p>
-                {member.titleMeaning ? (
-                  <p className="court-member__meaning">
-                    <span className="sr-only">{t.title}: </span>
-                    {member.title[language]}: {member.titleMeaning[language]}
-                  </p>
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="panel court-panel" aria-labelledby="court-magic">
-        <span className="legend">magic.md</span>
-        <h2 id="court-magic" className="display court-panel__title">
-          {t.magicTitle}
-        </h2>
-        <dl className="court-layers">
-          {t.layers.map(([term, what]) => (
-            <div key={term}>
-              <dt>{term}</dt>
-              <dd>{what}</dd>
+      <section className="court-rulers" aria-label={t.rulers}>
+        {RULERS.map(({ affinity, member }) => (
+          <article
+            key={member.id}
+            className={`court-ruler court-ruler--${affinity} ${affinity === "dark" ? "stone--black" : "stone--ivory"}`}
+          >
+            <div className="court-ruler__statue">
+              <StatueImage member={member} />
             </div>
-          ))}
-        </dl>
-        <h3 className="display court-panel__subtitle">{t.seasons}</h3>
-        <p className="court-seasons">
-          {SEASON_ORDER.map((element) => (
-            <span key={element} className="court-season">
-              <span
-                className="court-season__dot"
-                style={{ background: ELEMENT_INFO[element].colour }}
-                aria-hidden="true"
-              />
-              {ELEMENT_INFO[element].season[language]}:{" "}
-              {ELEMENT_INFO[element].name[language]}
-            </span>
-          ))}
-        </p>
+            <div className="court-ruler__text">
+              <p className="draconia-kicker">
+                {member.title[language]} {language === "en" ? "of the " : ""}
+                {AFFINITY_INFO[affinity].of[language]}
+              </p>
+              <h3 className="display court-ruler__name">{member.name}</h3>
+              <What member={member} />
+              <p>{member.nameMeaning[language]}</p>
+            </div>
+          </article>
+        ))}
       </section>
+
+      <section className="court-section" aria-labelledby="court-seasons">
+        <div className="draconia-wrap">
+          <div className="draconia-head">
+            <h2 id="court-seasons" className="display draconia-title">
+              {t.seasonsTitle}
+            </h2>
+            <p className="draconia-lead">{t.seasonsLead}</p>
+          </div>
+          <div className="court-niches">
+            {SEASON_RULERS.map(({ element, member }) => (
+              <article key={member.id} className="court-niche">
+                <div
+                  className={`court-niche__arch court-niche__arch--${element} stone--black`}
+                >
+                  <StatueImage member={member} />
+                </div>
+                <div className="court-niche__text">
+                  <p className="draconia-kicker">
+                    {member.title[language]} {OF_SEASON[element][language]}
+                  </p>
+                  <h3 className="display court-niche__name">{member.name}</h3>
+                  <What member={member} />
+                  {member.titleMeaning ? (
+                    <p className="court-niche__title">
+                      <strong className="display">
+                        {member.title[language]}
+                      </strong>{" "}
+                      {member.titleMeaning[language]}
+                    </p>
+                  ) : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {hall?.mine ? (
+        <section className="court-section" aria-labelledby="court-yours">
+          <div className="draconia-wrap court-yours">
+            <h2 id="court-yours" className="display draconia-title">
+              {t.yours}
+            </h2>
+            <DraconoidCard draconoid={hall.mine} />
+          </div>
+        </section>
+      ) : null}
+
+      <Magic />
     </main>
   );
 };

@@ -2,7 +2,9 @@ import { useState } from "react";
 
 import { useEdgeMask } from "../../lib/edge-mask";
 import { useLanguage } from "../../lib/language";
-import { ELEMENT_INFO, ULTIMATES, bentElement } from "./magic";
+import { Clash } from "./clash";
+import { Medallion } from "./emblem";
+import { ULTIMATES, bentElement } from "./magic";
 import { ELEMENTS } from "./rules";
 import type { Element } from "./rules";
 import { useHall } from "./use-hall";
@@ -13,7 +15,8 @@ const COPY = {
       "Duo ultimates: a light draconoid’s element down the side, a dark one’s across the top. Order matters: light fire with dark earth is not dark fire with light earth.",
     corner: "Light ↓ · Dark →",
     same: "Same element",
-    sub: "a light draconoid and a dark one together unleash a natural catastrophe",
+    sub: "A light draconoid and a dark one together unleash a natural catastrophe.",
+    title: "Duo ultimates",
     yours: (bent: string, where: string) =>
       `Your draconoid is ${bent.toLowerCase()}: yours are in its ${where}.`,
     yoursColumn: "column",
@@ -24,7 +27,8 @@ const COPY = {
       "Ultimes en duo : l’élément d’un draconoïde de lumière sur le côté, celui d’un draconoïde d’ombre en haut. L’ordre compte : le feu de lumière avec la terre d’ombre n’est pas le feu d’ombre avec la terre de lumière.",
     corner: "Lumière ↓ · Ombre →",
     same: "Même élément",
-    sub: "un draconoïde de lumière et un draconoïde d’ombre déchaînent ensemble une catastrophe naturelle",
+    sub: "Un draconoïde de lumière et un draconoïde d’ombre déchaînent ensemble une catastrophe naturelle.",
+    title: "Ultimes en duo",
     yours: (bent: string, where: string) =>
       `Votre draconoïde est ${bent.toLowerCase()} : les vôtres sont dans sa ${where}.`,
     yoursColumn: "colonne",
@@ -54,8 +58,6 @@ const Ultimates = () => {
       ? { dark: "earth", light: mine.element }
       : { dark: mine?.element ?? "earth", light: "fire" });
 
-  const ultimate = ULTIMATES[picked.light][picked.dark];
-
   const isMine = (cell: Cell) =>
     mine !== null &&
     (mine.affinity === "light"
@@ -63,105 +65,83 @@ const Ultimates = () => {
       : cell.dark === mine.element);
 
   return (
-    <main className="page">
-      <p className="page__sub">{t.sub}</p>
-      {mine ? (
-        <p className="hint">
-          {t.yours(
-            bentElement(mine.element, mine.affinity, language),
-            mine.affinity === "light" ? t.yoursRow : t.yoursColumn
-          )}
+    <main className="draconia-wrap draconia-page">
+      <div className="draconia-head">
+        <h2 className="display draconia-title">{t.title}</h2>
+        <p className="draconia-lead">{t.sub}</p>
+        {mine ? (
+          <p>
+            {t.yours(
+              bentElement(mine.element, mine.affinity, language),
+              mine.affinity === "light" ? t.yoursRow : t.yoursColumn
+            )}
+          </p>
+        ) : null}
+      </div>
+
+      <Clash light={picked.light} dark={picked.dark} id="ultimate-name" />
+
+      <div>
+        <p className="ultimates__caption" aria-hidden="true">
+          {t.caption}
         </p>
-      ) : null}
-
-      <div className="layout">
-        <section className="panel panel--wide ultimates-panel">
-          <span className="legend">ultimates.csv</span>
-          <p className="ultimates__caption" aria-hidden="true">
-            {t.caption}
-          </p>
-          <div className="ultimates-scroll edge-mask" ref={scroller}>
-            <table className="ultimates">
-              <caption className="sr-only">{t.caption}</caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="ultimates__corner">
-                    {t.corner}
+        <div className="ultimates-scroll edge-mask" ref={scroller}>
+          <table className="ultimates">
+            <caption className="sr-only">{t.caption}</caption>
+            <thead>
+              <tr>
+                <th scope="col" className="ultimates__corner">
+                  {t.corner}
+                </th>
+                {ELEMENTS.map((dark) => (
+                  <th key={dark} scope="col">
+                    <Medallion element={dark} affinity="dark" />
+                    {bentElement(dark, "dark", language)}
                   </th>
-                  {ELEMENTS.map((dark) => (
-                    <th key={dark} scope="col">
-                      <span
-                        className="ultimates__bar"
-                        style={{ background: ELEMENT_INFO[dark].colour }}
-                        aria-hidden="true"
-                      />
-                      {bentElement(dark, "dark", language)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {ELEMENTS.map((light) => (
-                  <tr key={light}>
-                    <th scope="row">
-                      <span
-                        className="ultimates__bar ultimates__bar--side"
-                        style={{ background: ELEMENT_INFO[light].colour }}
-                        aria-hidden="true"
-                      />
-                      {bentElement(light, "light", language)}
-                    </th>
-                    {ELEMENTS.map((dark) => {
-                      const cell = { dark, light };
-
-                      const classes = [
-                        "ultimates__cell",
-                        light === dark ? "ultimates__cell--same" : "",
-                        isMine(cell) ? "ultimates__cell--mine" : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" ");
-
-                      return (
-                        <td key={dark} className={classes}>
-                          <button
-                            type="button"
-                            className="ultimates__pick"
-                            aria-pressed={
-                              picked.light === light && picked.dark === dark
-                            }
-                            onClick={() => setChosen(cell)}
-                          >
-                            {ULTIMATES[light][dark].name[language]}
-                            {light === dark ? (
-                              <span className="sr-only"> ({t.same})</span>
-                            ) : null}
-                          </button>
-                        </td>
-                      );
-                    })}
-                  </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+              </tr>
+            </thead>
+            <tbody>
+              {ELEMENTS.map((light) => (
+                <tr key={light}>
+                  <th scope="row">
+                    <Medallion element={light} />
+                    {bentElement(light, "light", language)}
+                  </th>
+                  {ELEMENTS.map((dark) => {
+                    const cell = { dark, light };
 
-        <section
-          className="panel panel--narrow ultimates-picked"
-          aria-live="polite"
-          aria-labelledby="ultimate-name"
-        >
-          <span className="legend">ultimate.exe</span>
-          <p className="kicker">
-            {bentElement(picked.light, "light", language)} +{" "}
-            {bentElement(picked.dark, "dark", language).toLowerCase()}
-          </p>
-          <h2 id="ultimate-name" className="display ultimates-picked__name">
-            {ultimate.name[language]}
-          </h2>
-          <p>{ultimate.effect[language]}</p>
-        </section>
+                    const classes = [
+                      "ultimates__cell",
+                      light === dark ? "ultimates__cell--same" : "",
+                      isMine(cell) ? "ultimates__cell--mine" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ");
+
+                    return (
+                      <td key={dark} className={classes}>
+                        <button
+                          type="button"
+                          className="ultimates__pick"
+                          aria-pressed={
+                            picked.light === light && picked.dark === dark
+                          }
+                          onClick={() => setChosen(cell)}
+                        >
+                          {ULTIMATES[light][dark].name[language]}
+                          {light === dark ? (
+                            <span className="sr-only"> ({t.same})</span>
+                          ) : null}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
   );

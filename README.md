@@ -49,7 +49,7 @@ The dragon realm, at `/court-of-draconia`, from the Elemental Magic System. Ever
 - **The hall** (`/court-of-draconia/hall`): everyone's draconoids, newest first, by element and affinity. With a draconoid of your own, pick anyone of the other affinity to unleash a duo ultimate with them. Admins (Alma Housila's `APP_ACCESS` list in irmahs-labs/auth, as for Mini Games) can take one down.
 - **Duo ultimates** (`/court-of-draconia/ultimates`): the sixteen catastrophes a light and a dark draconoid unleash together, light element down the side, dark across the top.
 
-Emblems follow the system's colours: the element fills most of it (green earth, blue water, red fire, yellow air), the affinity colours its glyph (white or black), and the tier is the trim (bronze, silver, gold, or a shifting multichrome).
+The realm has its own look, carved stone: ivory by day, black by night, with gold in the cracks. Each element is a stone (dark jade earth, lapis lazuli water, red jasper fire, honey onyx air), in a deeper shade for the dark affinity. An emblem is its element's carving in a hexagon of its tier's metal (bronze, silver, gold, or a shifting multichrome).
 
 ## Where things are kept
 
