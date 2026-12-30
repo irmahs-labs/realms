@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useLayoutEffect } from "react";
 import type { ReactNode } from "react";
 
 import { RealmsIcon } from "./components/app-icons";
@@ -49,6 +49,12 @@ const PageAt = ({ path }: { path: string }): ReactNode => {
   const language = useLanguage();
   const found = path === "/" ? null : findPage(path);
   const realm = found?.realm;
+
+  // A realm can have a look of its own: its stylesheet goes by the realm
+  // named on <html>, which index.html sets before the first paint
+  useLayoutEffect(() => {
+    document.documentElement.dataset.realm = realm?.slug ?? "";
+  }, [realm]);
 
   // Once a realm's page is open, its other pages load while the browser
   // is idle, so going to them doesn't wait the first time

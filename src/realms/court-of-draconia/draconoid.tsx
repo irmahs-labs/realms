@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import type { ReactNode } from "react";
 
 import { signInUrl } from "../../lib/account";
 import { useLanguage } from "../../lib/language";
@@ -6,7 +7,8 @@ import { Link } from "../../lib/router";
 import { serverWords } from "../../lib/server-words";
 import { useConfirm } from "../../lib/use-confirm";
 import type { HallEntry } from "./api";
-import { DraconoidCard } from "./draconoid-card";
+import { ELEMENT_QUARTERS, STONE } from "./element-art";
+import { Emblem } from "./emblem";
 import { letGoMine, saveMine } from "./hall-api";
 import {
   AFFINITY_INFO,
@@ -18,6 +20,7 @@ import {
   ULTIMATES,
   bentElement,
 } from "./magic";
+import { RoleSign } from "./role-sign";
 import {
   AFFINITIES,
   ELEMENTS,
@@ -36,8 +39,8 @@ const COPY = {
     base: (element: string, base: string) =>
       `Base form, shared by every ${element.toLowerCase()} draconoid: ${base}.`,
     element: "Element",
-    letGo: "let your draconoid go",
-    letGoSure: "sure? press again",
+    letGo: "Let your draconoid go",
+    letGoSure: "Sure? Press again",
     mirror: "its mirror:",
     name: "Name",
     nameHint: "Up to 30 letters, with spaces, hyphens or apostrophes.",
@@ -46,24 +49,25 @@ const COPY = {
       "The hall can’t be reached right now, so your draconoid can’t be saved.",
     powers: "Powers",
     role: "Role",
-    save: "save your draconoid",
+    save: "Save your draconoid",
     saved: "Saved. Everyone can meet your draconoid in the hall.",
-    saving: "saving…",
-    signIn: "sign in to save your draconoid",
+    saving: "Saving…",
+    signIn: "Sign in to save your draconoid",
     skills: "Skills",
-    sub: "half human, half dragon: choose your magic",
+    sub: "Half human, half dragon: choose your magic.",
     tierHint: "Every draconoid starts at bronze; rising comes later.",
     ultimates: "Your duo ultimates",
     ultimatesLead: (them: string) => `With a ${them} draconoid you unleash:`,
-    viewHall: "see the hall",
+    title: "Carve your draconoid",
+    viewHall: "See the hall",
   },
   fr: {
     affinity: "Affinité",
     base: (element: string, base: string) =>
       `Forme de base, commune à tout draconoïde de l’élément ${element} : ${base}.`,
     element: "Élément",
-    letGo: "libérer votre draconoïde",
-    letGoSure: "sûr ? appuyez encore",
+    letGo: "Libérer votre draconoïde",
+    letGoSure: "Sûr ? Appuyez encore",
     mirror: "son reflet :",
     name: "Nom",
     nameHint:
@@ -73,19 +77,20 @@ const COPY = {
       "La salle est injoignable pour le moment : votre draconoïde ne peut pas être enregistré.",
     powers: "Pouvoirs",
     role: "Rôle",
-    save: "enregistrer votre draconoïde",
+    save: "Enregistrer votre draconoïde",
     saved:
       "Enregistré. Tout le monde peut rencontrer votre draconoïde dans la salle.",
-    saving: "enregistrement…",
-    signIn: "se connecter pour enregistrer",
+    saving: "Enregistrement…",
+    signIn: "Se connecter pour enregistrer",
     skills: "Sorts",
-    sub: "mi-humain, mi-dragon : choisissez votre magie",
+    sub: "Mi-humain, mi-dragon : choisissez votre magie.",
     tierHint:
       "Chaque draconoïde commence au bronze ; la suite viendra plus tard.",
     ultimates: "Vos ultimes en duo",
     ultimatesLead: (them: string) =>
       `Avec un draconoïde ${them}, vous déchaînez :`,
-    viewHall: "voir la salle",
+    title: "Sculptez votre draconoïde",
+    viewHall: "Voir la salle",
   },
 };
 
@@ -108,36 +113,40 @@ const FIRST_CHOICE: Choice = {
   role: "wayfarer",
 };
 
-/** One row of pressed-or-not buttons, Cute Matcha's picker. */
-const Picker = <T extends string>({
+/** The disc's quarters, from the top left, as on the Court's own disc. */
+const DISC: readonly Element[] = ["air", "fire", "water", "earth"];
+
+/** A set of pressed-or-not buttons, under its name. */
+const Choices = <T extends string>({
   label,
+  className,
   options,
   value,
-  nameOf,
   onPick,
-  grid = false,
+  classOf,
+  children,
 }: {
-  grid?: boolean;
   label: string;
+  className: string;
   options: readonly T[];
   value: T;
-  nameOf: (option: T) => string;
   onPick: (option: T) => void;
+  classOf?: (option: T) => string;
+  /** What each button holds. */
+  children: (option: T) => ReactNode;
 }) => (
-  <fieldset className="draco-form__set">
-    <legend className="field-label">{label}</legend>
-    <div
-      className={`picker draco-form__picker${grid ? " draco-form__picker--grid" : ""}`}
-    >
+  <fieldset className="maker__set">
+    <legend className="display maker__label">{label}</legend>
+    <div className={className}>
       {options.map((option) => (
         <button
           key={option}
           type="button"
-          className="picker__option"
+          className={classOf?.(option)}
           aria-pressed={option === value}
           onClick={() => onPick(option)}
         >
-          {nameOf(option)}
+          {children(option)}
         </button>
       ))}
     </div>
@@ -153,25 +162,25 @@ const Powers = ({ draconoid }: { draconoid: Draconoid }) => {
   const them = OTHER[affinity];
 
   return (
-    <div className="draco-powers">
-      <h3 className="display draco-powers__title">{t.powers}</h3>
+    <div className="maker-powers">
+      <h3 className="display maker-powers__title">{t.powers}</h3>
       <p>{t.base(info.name[language], info.base[language])}</p>
-      <ul className="draco-powers__list">
+      <ul className="maker-powers__list">
         {POWERS[element].map((pair) => (
           <li key={pair.light.en}>
             <strong>{pair[affinity][language]}</strong>{" "}
-            <span className="draco-powers__mirror">
+            <span className="maker-powers__mirror">
               ({t.mirror} {pair[them][language]}, {pair.mirror[language]})
             </span>
           </li>
         ))}
       </ul>
 
-      <h3 className="display draco-powers__title">
+      <h3 className="display maker-powers__title">
         {t.skills}: {ROLE_INFO[role].name[language]} ·{" "}
         {ROLE_INFO[role].focus[language]}
       </h3>
-      <ul className="draco-powers__list">
+      <ul className="maker-powers__list">
         {ROLE_INFO[role].skills.map((skill) => (
           <li key={skill.en}>{skill[language]}</li>
         ))}
@@ -180,9 +189,9 @@ const Powers = ({ draconoid }: { draconoid: Draconoid }) => {
         {TIER_INFO[tier].name[language]}: {TIER_REACH[tier][language]}
       </p>
 
-      <h3 className="display draco-powers__title">{t.ultimates}</h3>
+      <h3 className="display maker-powers__title">{t.ultimates}</h3>
       <p>{t.ultimatesLead(AFFINITY_INFO[them].of[language])}</p>
-      <ul className="draco-powers__list">
+      <ul className="maker-powers__list">
         {ELEMENTS.map((partner) => {
           const ultimate =
             affinity === "light"
@@ -192,7 +201,7 @@ const Powers = ({ draconoid }: { draconoid: Draconoid }) => {
           return (
             <li key={partner}>
               <strong>{ultimate.name[language]}</strong>{" "}
-              <span className="draco-powers__mirror">
+              <span className="maker-powers__mirror">
                 ({bentElement(partner, them, language)})
               </span>
             </li>
@@ -210,6 +219,7 @@ const DraconoidMaker = () => {
   const { account, hall, reload } = useHall();
   const confirm = useConfirm();
   const nameField = useId();
+  const formId = useId();
   // Null until the visitor changes something: until then the form shows
   // their draconoid as it is, or a first one.
   const [edits, setEdits] = useState<Choice | null>(null);
@@ -283,6 +293,7 @@ const DraconoidMaker = () => {
     return (
       <button
         type="submit"
+        form={formId}
         className="btn btn--primary"
         disabled={!nameOk || saving || account === undefined || !hall}
       >
@@ -292,101 +303,128 @@ const DraconoidMaker = () => {
   };
 
   return (
-    <main className="page">
-      <p className="page__sub">{t.sub}</p>
-      {hall === null ? <p className="hint">{t.noServer}</p> : null}
-
-      <div className="layout">
-        <section
-          className="panel panel--wide draco-form"
-          aria-label={t.newName}
+    <main className="draconia-wrap maker">
+      <form
+        id={formId}
+        className="maker__form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        <div className="draconia-head">
+          <h2 className="display draconia-title">{t.title}</h2>
+          <p className="draconia-lead">{t.sub}</p>
+          {hall === null ? <p className="hint">{t.noServer}</p> : null}
+        </div>
+        <div>
+          <label className="display maker__label" htmlFor={nameField}>
+            {t.name}
+          </label>
+          <input
+            id={nameField}
+            className="field maker__name"
+            value={choice.name}
+            maxLength={MAX_NAME}
+            autoComplete="off"
+            aria-describedby={`${nameField}-hint`}
+            onChange={(event) => pick({ name: event.target.value })}
+          />
+          <p id={`${nameField}-hint`} className="hint">
+            {t.nameHint}
+          </p>
+        </div>
+        <Choices
+          label={t.element}
+          className="maker-disc"
+          options={DISC}
+          value={choice.element}
+          onPick={(element) => pick({ element })}
         >
-          <span className="legend">draconoid.cfg</span>
-          <form
-            className="draco-form__fields"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void save();
-            }}
-          >
-            <div className="stack">
-              <label className="field-label" htmlFor={nameField}>
-                {t.name}
-              </label>
-              <input
-                id={nameField}
-                className="field"
-                value={choice.name}
-                maxLength={MAX_NAME}
-                autoComplete="off"
-                aria-describedby={`${nameField}-hint`}
-                onChange={(event) => pick({ name: event.target.value })}
-              />
-              <p id={`${nameField}-hint`} className="hint">
-                {t.nameHint}
-              </p>
-            </div>
-            <Picker
-              label={t.element}
-              options={ELEMENTS}
-              value={choice.element}
-              nameOf={(element) => ELEMENT_INFO[element].name[language]}
-              onPick={(element) => pick({ element })}
-            />
-            <Picker
-              label={t.affinity}
-              options={AFFINITIES}
-              value={choice.affinity}
-              nameOf={(affinity) => AFFINITY_INFO[affinity].name[language]}
-              onPick={(affinity) => pick({ affinity })}
-            />
-            <p className="hint">
-              {AFFINITY_INFO[choice.affinity].about[language]}
-            </p>
-            <Picker
-              label={t.role}
-              grid
-              options={ROLES}
-              value={choice.role}
-              nameOf={(role) => ROLE_INFO[role].name[language]}
-              onPick={(role) => pick({ role })}
-            />
-            <p className="hint">{t.tierHint}</p>
-
-            <div className="draco-form__actions">
-              {action()}
-              {mine ? (
-                <button
-                  type="button"
-                  className="btn btn--quiet"
-                  onClick={() => confirm.press("let-go", letGo)}
-                >
-                  {confirm.armed === "let-go" ? t.letGoSure : t.letGo}
-                </button>
-              ) : null}
-            </div>
-            <p className="hint" aria-live="polite">
-              {saved ? (
-                <>
-                  {t.saved}{" "}
-                  <Link href="/court-of-draconia/hall">{t.viewHall}</Link>
-                </>
-              ) : (
-                message
-              )}
-            </p>
-          </form>
-        </section>
-
-        <section
-          className="panel panel--narrow draco-preview"
-          aria-live="polite"
+          {(element) => (
+            <>
+              <img src={ELEMENT_QUARTERS[element][choice.affinity]} alt="" />
+              <span>{ELEMENT_INFO[element].name[language]}</span>
+            </>
+          )}
+        </Choices>
+        <Choices
+          label={t.affinity}
+          className="maker-sides"
+          options={AFFINITIES}
+          value={choice.affinity}
+          onPick={(affinity) => pick({ affinity })}
+          classOf={(affinity) => STONE[affinity]}
         >
-          <span className="legend">preview.png</span>
-          <DraconoidCard draconoid={draconoid} size="large" />
-          <Powers draconoid={draconoid} />
-        </section>
-      </div>
+          {(affinity) => (
+            <>
+              <span className="display maker-sides__name">
+                {AFFINITY_INFO[affinity].name[language]}
+              </span>
+              <span className="hint">
+                {AFFINITY_INFO[affinity].about[language]}
+              </span>
+            </>
+          )}
+        </Choices>
+        <Choices
+          label={t.role}
+          className="maker-roles"
+          options={ROLES}
+          value={choice.role}
+          onPick={(role) => pick({ role })}
+        >
+          {(role) => (
+            <>
+              <RoleSign role={role} />
+              {ROLE_INFO[role].name[language]}
+            </>
+          )}
+        </Choices>
+      </form>
+
+      <section
+        className={`stele ${STONE[choice.affinity]}`}
+        aria-label={t.newName}
+      >
+        <Emblem
+          element={draconoid.element}
+          affinity={draconoid.affinity}
+          tier={draconoid.tier}
+          size={190}
+        />
+        <div>
+          <h3 className="display stele__name">{draconoid.name}</h3>
+          <p className="draconia-kicker">
+            {TIER_INFO[draconoid.tier].name[language]} ·{" "}
+            {bentElement(draconoid.element, draconoid.affinity, language)} ·{" "}
+            {ROLE_INFO[draconoid.role].name[language]}
+          </p>
+        </div>
+        <Powers draconoid={draconoid} />
+        <p className="hint">{t.tierHint}</p>
+        <div className="stele__actions">
+          {action()}
+          {mine ? (
+            <button
+              type="button"
+              className="btn btn--quiet"
+              onClick={() => confirm.press("let-go", letGo)}
+            >
+              {confirm.armed === "let-go" ? t.letGoSure : t.letGo}
+            </button>
+          ) : null}
+        </div>
+        <p className="hint" aria-live="polite">
+          {saved ? (
+            <>
+              {t.saved} <Link href="/court-of-draconia/hall">{t.viewHall}</Link>
+            </>
+          ) : (
+            message
+          )}
+        </p>
+      </section>
     </main>
   );
 };

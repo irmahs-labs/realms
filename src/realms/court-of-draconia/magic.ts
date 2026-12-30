@@ -436,8 +436,16 @@ export const ULTIMATES: Readonly<
   },
 };
 
+export type CourtId =
+  | "chunlin"
+  | "ehecatl"
+  | "himani"
+  | "ljosa"
+  | "tenebrus"
+  | "zarko";
+
 export interface CourtMember {
-  id: string;
+  id: CourtId;
   name: string;
   title: Words;
   /** Spring to winter for the four rulers; none for the queen and king. */
@@ -448,6 +456,7 @@ export interface CourtMember {
   wields: Element | Affinity;
   origin: Words;
   nameMeaning: Words;
+  /** What their title means, in which language and where: it follows the title. */
   titleMeaning: Words | null;
 }
 
@@ -499,8 +508,8 @@ export const COURT: readonly CourtMember[] = [
     species: w("Qilin", "Qilin"),
     title: w("Gongzhu", "Gongzhu"),
     titleMeaning: w(
-      "Chinese for princess, a royal daughter.",
-      "« Princesse » en chinois, une fille royale."
+      "means “princess” in Mandarin Chinese, from China.",
+      "veut dire « princesse » en chinois mandarin, en Chine."
     ),
     wields: "earth",
   },
@@ -517,8 +526,8 @@ export const COURT: readonly CourtMember[] = [
     species: w("Zilant", "Zilant"),
     title: w("Voivode", "Voïvode"),
     titleMeaning: w(
-      "A Slavic title for a warlord or a governor ruling a province.",
-      "Un titre slave pour un chef de guerre ou le gouverneur d’une province."
+      "means “warlord” in the Slavic languages of Eastern Europe. It was also the title of a province’s governor.",
+      "veut dire « chef de guerre » dans les langues slaves d’Europe de l’Est. C’était aussi le titre du gouverneur d’une province."
     ),
     wields: "fire",
   },
@@ -535,8 +544,8 @@ export const COURT: readonly CourtMember[] = [
     species: w("Quetzalcoatl", "Quetzalcoatl"),
     title: w("Tlatoani", "Tlatoani"),
     titleMeaning: w(
-      "Nahuatl for ruler, literally the one who speaks.",
-      "« Souverain » en nahuatl, littéralement celui qui parle."
+      "means “ruler” in Nahuatl, the language of the Aztecs, from Mexico. Literally, “the one who speaks”.",
+      "veut dire « souverain » en nahuatl, la langue des Aztèques, au Mexique. Littéralement, « celui qui parle »."
     ),
     wields: "air",
   },
@@ -553,8 +562,8 @@ export const COURT: readonly CourtMember[] = [
     species: w("Naga", "Naga"),
     title: w("Rajkumari", "Rajkumari"),
     titleMeaning: w(
-      "Sanskrit and Hindi for princess, literally the king’s daughter.",
-      "« Princesse » en sanskrit et en hindi, littéralement la fille du roi."
+      "means “princess” in Sanskrit and Hindi, from India. Literally, “the king’s daughter”.",
+      "veut dire « princesse » en sanskrit et en hindi, en Inde. Littéralement, « la fille du roi »."
     ),
     wields: "water",
   },

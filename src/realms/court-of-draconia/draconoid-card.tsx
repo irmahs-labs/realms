@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 
 import { useLanguage } from "../../lib/language";
+import { STONE } from "./element-art";
 import { Emblem } from "./emblem";
 import { ROLE_INFO, TIER_INFO, bentElement } from "./magic";
 import type { Draconoid } from "./rules";
 
 const COPY = {
-  en: { by: "by", yours: "yours" },
-  fr: { by: "par", yours: "le vôtre" },
+  en: { by: "by", yours: "Yours" },
+  fr: { by: "par", yours: "Le vôtre" },
 };
 
 interface DraconoidCardProps {
@@ -17,49 +18,41 @@ interface DraconoidCardProps {
   yours?: boolean;
   /** Buttons at its foot. */
   children?: ReactNode;
-  size?: "small" | "large";
 }
 
 /**
- * A draconoid at a glance: its emblem, its name, and what it is, "Bronze ·
- * Dark fire · Seer".
+ * A draconoid as an arched plaque, carved in ivory stone when it is light
+ * and black when it is dark: its emblem, its name, and what it is, "Bronze
+ * · Dark fire · Seer".
  */
 export const DraconoidCard = ({
   draconoid,
   owner,
   yours = false,
   children,
-  size = "small",
 }: DraconoidCardProps) => {
   const language = useLanguage();
   const t = COPY[language];
   const { name, element, affinity, role, tier } = draconoid;
 
   return (
-    <article className={`draconoid draconoid--${size}`}>
-      <Emblem
-        element={element}
-        affinity={affinity}
-        tier={tier}
-        size={size === "large" ? 112 : 64}
-      />
-      <div className="draconoid__text">
-        <h3 className="display draconoid__name">
-          {name}
-          {yours ? <span className="draconoid__yours">{t.yours}</span> : null}
-        </h3>
-        <p className="draconoid__what">
+    <article className={`plaque ${STONE[affinity]}`}>
+      <Emblem element={element} affinity={affinity} tier={tier} size={122} />
+      <div>
+        <h3 className="display plaque__name">{name}</h3>
+        <p className="plaque__what">
           {TIER_INFO[tier].name[language]} ·{" "}
           {bentElement(element, affinity, language)} ·{" "}
           {ROLE_INFO[role].name[language]}
         </p>
+        {yours ? <p className="plaque__what">{t.yours}</p> : null}
         {owner ? (
-          <p className="draconoid__owner">
+          <p className="plaque__what">
             {t.by} {owner}
           </p>
         ) : null}
-        {children ? <div className="draconoid__actions">{children}</div> : null}
       </div>
+      {children ? <div className="plaque__actions">{children}</div> : null}
     </article>
   );
 };
