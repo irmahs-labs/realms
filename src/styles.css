@@ -247,7 +247,8 @@ a:hover {
 .app-header__home:hover {
   color: var(--text);
 }
-.app-header__home svg {
+.app-header__home svg,
+.app-header__home > img {
   flex: none;
 }
 .app-header__name {
