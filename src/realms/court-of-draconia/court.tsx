@@ -9,7 +9,6 @@ import ehecatlHuman from "./art/ehecatl-human.webp";
 import ehecatl from "./art/ehecatl.webp";
 import himaniHuman from "./art/himani-human.webp";
 import himani from "./art/himani.webp";
-import island from "./art/island.webp";
 import ljosaHuman from "./art/ljosa-human.webp";
 import ljosa from "./art/ljosa.webp";
 import tenebrusHuman from "./art/tenebrus-human.webp";
@@ -24,6 +23,7 @@ import { Medallion } from "./medallion";
 import { RoleSign } from "./role-sign";
 import { AFFINITIES, ELEMENTS, FIRST_LOOK, TIERS } from "./rules";
 import type { Element } from "./rules";
+import { sceneOfVisit } from "./scenes";
 import { useTurning } from "./turning";
 import { useHall, useSide } from "./use-hall";
 import type { HallState } from "./use-hall";
@@ -36,8 +36,6 @@ const COPY = {
     become: "Become a draconoid",
     change: "Change your draconoid",
     hall: "Meet everyone’s draconoids",
-    island:
-      "A pale faerie dragon lies on a carved disc of the four elements and looks down at a great dark dragon",
     lead: "Two rulers and their four advisors, maintaining the balance of Draconia: a place where draconoids, half human and half dragon, thrive.",
     layers: {
       affinity:
@@ -70,8 +68,6 @@ const COPY = {
     become: "Devenir draconoïde",
     change: "Changer votre draconoïde",
     hall: "Rencontrer les draconoïdes de tout le monde",
-    island:
-      "Un pâle dragon féerique, couché sur un disque sculpté des quatre éléments, regarde un grand dragon sombre",
     lead: "Deux souverains et leurs quatre conseillers maintiennent l’équilibre de Draconia : un lieu où s’épanouissent les draconoïdes, mi-humains, mi-dragons.",
     layers: {
       affinity:
@@ -437,6 +433,7 @@ const Court = () => {
   const t = COPY[language];
   const { hall } = useHall();
   useSide(hall?.mine?.affinity);
+  const scene = sceneOfVisit();
 
   return (
     <main className="court">
@@ -447,13 +444,16 @@ const Court = () => {
             <p className="draconia-lead">{t.lead}</p>
             <Yours hall={hall} />
           </div>
-          <img
-            className="court-hero__island"
-            src={island}
-            width={1100}
-            height={1113}
-            alt={t.island}
-          />
+          {scene ? (
+            <img
+              className="court-hero__scene"
+              src={scene.src}
+              width={1120}
+              height={1120}
+              fetchPriority="high"
+              alt={scene.alt[language]}
+            />
+          ) : null}
         </div>
       </div>
 

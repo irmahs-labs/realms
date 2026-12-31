@@ -263,7 +263,7 @@
   gap: 12px;
   min-height: 48px;
 }
-.court-hero__island {
+.court-hero__scene {
   width: 100%;
   height: auto;
   max-height: 78dvh;
@@ -1001,7 +1001,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
-  .court-hero__island {
+  .court-hero__scene {
     order: -1;
     width: min(100%, 520px);
     max-height: 52dvh;
@@ -1064,7 +1064,7 @@
   .court-member__turn svg {
     transition: none;
   }
-  .court-hero__island {
+  .court-hero__scene {
     animation: none;
   }
   .maker-disc img {
