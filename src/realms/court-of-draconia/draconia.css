@@ -367,6 +367,7 @@
   gap: 18px;
 }
 .court-member__niche {
+  position: relative;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
@@ -377,22 +378,37 @@
     inset 0 0 0 2px var(--gold),
     inset 6px 9px 20px var(--cut);
 }
-/* A pool of light behind each, in their own colour */
+/* A pool of light behind each, in their own colour, and the light they
+   turn in: its heart and its edge */
 .court-member__niche--dark,
 .court-member__niche--light {
   --glow: oklch(95% 0.043 83.1 / 0.2);
+  --light-core: oklch(97% 0.04 90);
+  --light-rim: oklch(80% 0.14 82);
+}
+.court-member__niche--dark {
+  --light-core: oklch(82% 0.1 305);
+  --light-rim: oklch(48% 0.2 300);
 }
 .court-member__niche--earth {
   --glow: oklch(68.8% 0.083 141.5 / 0.3);
+  --light-core: oklch(95% 0.07 145);
+  --light-rim: oklch(62% 0.15 145);
 }
 .court-member__niche--fire {
   --glow: oklch(63.2% 0.135 35.4 / 0.3);
+  --light-core: oklch(94% 0.08 75);
+  --light-rim: oklch(63% 0.21 35);
 }
 .court-member__niche--air {
   --glow: oklch(77.2% 0.118 75.9 / 0.3);
+  --light-core: oklch(96% 0.07 90);
+  --light-rim: oklch(75% 0.15 72);
 }
 .court-member__niche--water {
   --glow: oklch(63.3% 0.112 264.7 / 0.3);
+  --light-core: oklch(94% 0.05 235);
+  --light-rim: oklch(58% 0.17 262);
 }
 [data-realm="court-of-draconia"] .court-member__niche {
   background:
@@ -408,10 +424,6 @@
   /* Clear of the button under it */
   padding-bottom: 84px;
   object-fit: contain;
-  transition:
-    opacity 0.5s,
-    transform 0.5s,
-    visibility 0s;
   filter: brightness(1.08) drop-shadow(6px 10px 10px oklch(0% 0 0 / 0.5));
 }
 .court-member__niche--dark img {
@@ -419,9 +431,17 @@
 }
 .court-member__niche .court-member__form--hidden {
   visibility: hidden;
-  opacity: 0;
-  transform: scale(0.94);
-  transition-delay: 0s, 0s, 0.5s;
+}
+/* The light a member turns in, over the whole niche (turning.ts) */
+.court-member__niche .court-member__light {
+  position: absolute;
+  /* The whole niche, not the grid's cell inside its padding */
+  grid-area: auto;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
 }
 [data-realm="court-of-draconia"] .court-member__turn {
   z-index: 1;
@@ -1045,8 +1065,7 @@
   .court-hero__island {
     animation: none;
   }
-  .maker-disc img,
-  .court-member__niche img {
+  .maker-disc img {
     transition: none;
   }
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Ref } from "react";
 
 import { useLanguage } from "../../lib/language";
 import { Link } from "../../lib/router";
@@ -22,6 +23,7 @@ import type { CourtId, CourtMember, Words } from "./magic";
 import { RoleSign } from "./role-sign";
 import { ELEMENTS, TIERS } from "./rules";
 import type { Element } from "./rules";
+import { useTurning } from "./turning";
 import { useHall } from "./use-hall";
 import type { HallState } from "./use-hall";
 
@@ -244,12 +246,21 @@ const ADVISORS = (["earth", "fire", "air", "water"] as const).flatMap(
     }))
 );
 
-/** One of a member's two forms; the one not chosen fades out of its place. */
-const Form = ({ statue, shown }: { statue: Statue; shown: boolean }) => {
+/** One of a member's two forms; the one not chosen is hidden. */
+const Form = ({
+  statue,
+  shown,
+  ref,
+}: {
+  statue: Statue;
+  shown: boolean;
+  ref: Ref<HTMLImageElement>;
+}) => {
   const language = useLanguage();
 
   return (
     <img
+      ref={ref}
       className={shown ? undefined : "court-member__form--hidden"}
       src={statue.src}
       width={statue.width}
@@ -262,7 +273,7 @@ const Form = ({ statue, shown }: { statue: Statue; shown: boolean }) => {
 
 /**
  * A member of the Court: whole in a gold-edged niche, a dragon first and a
- * human at the press of a button, then their title, their name, where it
+ * human at the press of a button, turned through light, then their title, their name, where it
  * comes from, and what they are.
  */
 const Member = ({
@@ -279,12 +290,18 @@ const Member = ({
   const language = useLanguage();
   const t = COPY[language];
   const [human, setHuman] = useState(false);
+  const { dragonRef, humanRef, lightRef } = useTurning(human);
 
   return (
     <article className="court-member">
       <div className={`court-member__niche stone--opposite ${className}`}>
-        <Form statue={STATUES[member.id]} shown={!human} />
-        <Form statue={HUMANS[member.id]} shown={human} />
+        <Form ref={dragonRef} statue={STATUES[member.id]} shown={!human} />
+        <Form ref={humanRef} statue={HUMANS[member.id]} shown={human} />
+        <canvas
+          ref={lightRef}
+          className="court-member__light"
+          aria-hidden="true"
+        />
         <button
           type="button"
           className="btn court-member__turn"
