@@ -22,6 +22,7 @@ const ben = { id: "00000000-0000-4000-8000-00000000000b", name: "Ben" };
 const kaela = {
   affinity: "dark",
   element: "fire",
+  look: 2,
   name: "Kaela",
   role: "seer",
 } as const;
@@ -59,6 +60,7 @@ describe.skipIf(!url)("the Court of Draconia's hall in Postgres", () => {
     const again = await saveDraconoid(pool, ana, {
       ...kaela,
       affinity: "light",
+      look: 1,
       name: "Kaela Dawn",
     });
 
@@ -66,10 +68,21 @@ describe.skipIf(!url)("the Court of Draconia's hall in Postgres", () => {
       affinity: "light",
       at: first.at,
       id: first.id,
+      look: 1,
       name: "Kaela Dawn",
       tier: "silver",
     });
     expect(await readHall(pool, 10)).toHaveLength(1);
+  });
+
+  it("gives a draconoid from before there were looks the first one", async () => {
+    await pool.query(
+      `insert into court_of_draconia_draconoids (user_id, owner_name, name, element, affinity, role)
+       values ($1, 'Ana L.', 'Kaela', 'fire', 'dark', 'seer')`,
+      [ana.id]
+    );
+
+    expect(await readMine(pool, ana.id)).toMatchObject({ look: 1 });
   });
 
   it("lists the newest first, up to the limit", async () => {
@@ -101,6 +114,10 @@ describe.skipIf(!url)("the Court of Draconia's hall in Postgres", () => {
     await expect(
       // SAFETY: an element the page never offers, to check the table refuses it
       saveDraconoid(pool, ana, { ...kaela, element: "aether" as "fire" })
+    ).rejects.toThrow();
+    await expect(
+      // SAFETY: a look there is no avatar for, to check the table refuses it
+      saveDraconoid(pool, ana, { ...kaela, look: 3 as 2 })
     ).rejects.toThrow();
   });
 });

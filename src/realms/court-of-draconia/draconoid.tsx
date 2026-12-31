@@ -7,8 +7,8 @@ import { Link } from "../../lib/router";
 import { serverWords } from "../../lib/server-words";
 import { useConfirm } from "../../lib/use-confirm";
 import type { HallEntry } from "./api";
+import { Avatar } from "./avatar";
 import { ELEMENT_QUARTERS, STONE } from "./element-art";
-import { Emblem } from "./emblem";
 import { letGoMine, saveMine } from "./hall-api";
 import {
   AFFINITY_INFO,
@@ -24,13 +24,15 @@ import { RoleSign } from "./role-sign";
 import {
   AFFINITIES,
   ELEMENTS,
+  FIRST_LOOK,
   FIRST_TIER,
+  LOOKS,
   MAX_NAME,
   ROLES,
   isValidName,
   tidyName,
 } from "./rules";
-import type { Affinity, Draconoid, Element, Role } from "./rules";
+import type { Affinity, Draconoid, Element, Look, Role } from "./rules";
 import { useHall } from "./use-hall";
 
 const COPY = {
@@ -41,6 +43,8 @@ const COPY = {
     element: "Element",
     letGo: "Let your draconoid go",
     letGoSure: "Sure? Press again",
+    look: "Look",
+    lookName: (look: Look) => `Look ${look}`,
     mirror: "its mirror:",
     name: "Name",
     nameHint: "Up to 30 letters, with spaces, hyphens or apostrophes.",
@@ -68,6 +72,8 @@ const COPY = {
     element: "Élément",
     letGo: "Libérer votre draconoïde",
     letGoSure: "Sûr ? Appuyez encore",
+    look: "Apparence",
+    lookName: (look: Look) => `Apparence ${look}`,
     mirror: "son reflet :",
     name: "Nom",
     nameHint:
@@ -104,11 +110,13 @@ interface Choice {
   element: Element;
   affinity: Affinity;
   role: Role;
+  look: Look;
 }
 
 const FIRST_CHOICE: Choice = {
   affinity: "light",
   element: "earth",
+  look: FIRST_LOOK,
   name: "",
   role: "wayfarer",
 };
@@ -117,7 +125,7 @@ const FIRST_CHOICE: Choice = {
 const DISC: readonly Element[] = ["air", "fire", "water", "earth"];
 
 /** A set of pressed-or-not buttons, under its name. */
-const Choices = <T extends string>({
+const Choices = <T extends string | number>({
   label,
   className,
   options,
@@ -234,6 +242,7 @@ const DraconoidMaker = () => {
       ? {
           affinity: mine.affinity,
           element: mine.element,
+          look: mine.look,
           name: mine.name,
           role: mine.role,
         }
@@ -368,6 +377,24 @@ const DraconoidMaker = () => {
           )}
         </Choices>
         <Choices
+          label={t.look}
+          className="maker-looks"
+          options={LOOKS}
+          value={choice.look}
+          onPick={(look) => pick({ look })}
+        >
+          {(look) => (
+            <>
+              <Avatar
+                element={choice.element}
+                affinity={choice.affinity}
+                look={look}
+              />
+              <span className="sr-only">{t.lookName(look)}</span>
+            </>
+          )}
+        </Choices>
+        <Choices
           label={t.role}
           className="maker-roles"
           options={ROLES}
@@ -387,11 +414,10 @@ const DraconoidMaker = () => {
         className={`stele ${STONE[choice.affinity]}`}
         aria-label={t.newName}
       >
-        <Emblem
+        <Avatar
           element={draconoid.element}
           affinity={draconoid.affinity}
-          tier={draconoid.tier}
-          size={190}
+          look={draconoid.look}
         />
         <div>
           <h3 className="display stele__name">{draconoid.name}</h3>

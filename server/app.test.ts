@@ -476,6 +476,7 @@ interface SentDraconoid {
   element: string;
   name: string;
   role: string;
+  look?: number;
   tier?: string;
 }
 
@@ -533,6 +534,27 @@ describe("/api/court-of-draconia", () => {
 
     const mine = await mineOf("session=ben");
     expect(mine?.name).toBe("Kaela Ember");
+  });
+
+  it("keeps the look its maker chose, and gives the first when none is sent", async () => {
+    const chosen = await bodyOf(saveAs("session=ben", { ...KAELA, look: 2 }));
+    expect(chosen.look).toBe(2);
+
+    const mine = await mineOf("session=ben");
+    expect(mine?.look).toBe(2);
+
+    const unsaid = await bodyOf(saveAs("session=ben", KAELA));
+    expect(unsaid.look).toBe(1);
+  });
+
+  it("refuses a look there is no avatar for", async () => {
+    const refused = await Promise.all(
+      [0, 3, 1.5].map((look) =>
+        statusOf(saveAs("session=ben", { ...KAELA, look }))
+      )
+    );
+
+    expect(refused).toEqual([400, 400, 400]);
   });
 
   it("never takes a tier from the page", async () => {

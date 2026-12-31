@@ -30,11 +30,19 @@ export type Tier = (typeof TIERS)[number];
 
 export const FIRST_TIER: Tier = "bronze";
 
+/** Which of the two avatars its element and affinity have. */
+export const LOOKS = [1, 2] as const;
+
+export type Look = (typeof LOOKS)[number];
+
+export const FIRST_LOOK: Look = 1;
+
 export interface Draconoid {
   name: string;
   element: Element;
   affinity: Affinity;
   role: Role;
+  look: Look;
   tier: Tier;
 }
 

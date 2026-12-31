@@ -1,11 +1,19 @@
+import { useState } from "react";
+
 import { useLanguage } from "../../lib/language";
 import { Link } from "../../lib/router";
+import chunlinHuman from "./art/chunlin-human.webp";
 import chunlin from "./art/chunlin.webp";
+import ehecatlHuman from "./art/ehecatl-human.webp";
 import ehecatl from "./art/ehecatl.webp";
+import himaniHuman from "./art/himani-human.webp";
 import himani from "./art/himani.webp";
 import island from "./art/island.webp";
+import ljosaHuman from "./art/ljosa-human.webp";
 import ljosa from "./art/ljosa.webp";
+import tenebrusHuman from "./art/tenebrus-human.webp";
 import tenebrus from "./art/tenebrus.webp";
+import zarkoHuman from "./art/zarko-human.webp";
 import zarko from "./art/zarko.webp";
 import { DraconoidCard } from "./draconoid-card";
 import { Emblem, Medallion } from "./emblem";
@@ -46,6 +54,8 @@ const COPY = {
     noHall:
       "The hall can’t be reached right now, so your draconoid can’t be shown.",
     rulersTitle: "The two rulers",
+    seeDragon: (name: string) => `See ${name} as a dragon`,
+    seeHuman: (name: string) => `See ${name} as a human`,
     title: "Court of Draconia",
     ultimates: "See the duo ultimates",
     yours: "Your draconoid",
@@ -78,6 +88,8 @@ const COPY = {
     noHall:
       "La salle est injoignable pour le moment : votre draconoïde ne peut pas s’afficher.",
     rulersTitle: "Les deux souverains",
+    seeDragon: (name: string) => `Voir ${name} sous forme de dragon`,
+    seeHuman: (name: string) => `Voir ${name} sous forme humaine`,
     title: "Cour de Draconia",
     ultimates: "Voir les ultimes en duo",
     yours: "Votre draconoïde",
@@ -91,7 +103,7 @@ interface Statue {
   alt: Words;
 }
 
-/** Each member's statue, by their id in COURT. */
+/** Each member's statue as a dragon, by their id in COURT. */
 const STATUES = {
   chunlin: {
     alt: {
@@ -149,6 +161,64 @@ const STATUES = {
   },
 } satisfies Record<CourtId, Statue>;
 
+/** The same six in human form. */
+const HUMANS = {
+  chunlin: {
+    alt: {
+      en: "Chunlin as a woman in flowing green robes with plum blossoms, small antlers and floating rocks",
+      fr: "Chunlin en femme, en robe verte fluide fleurie de prunier, avec de petits bois et des rochers flottants",
+    },
+    height: 1200,
+    src: chunlinHuman,
+    width: 792,
+  },
+  ehecatl: {
+    alt: {
+      en: "Ehecatl as a man in a feathered headdress and cloak, wind and autumn leaves around him",
+      fr: "Ehecatl en homme, coiffe et cape de plumes, entouré de vent et de feuilles d’automne",
+    },
+    height: 1200,
+    src: ehecatlHuman,
+    width: 804,
+  },
+  himani: {
+    alt: {
+      en: "Himani as a woman in a blue and white sari with pearls and lotuses, water curling from her hand",
+      fr: "Himani en femme, en sari bleu et blanc orné de perles et de lotus, l’eau s’enroulant devant sa main",
+    },
+    height: 1200,
+    src: himaniHuman,
+    width: 749,
+  },
+  ljosa: {
+    alt: {
+      en: "Ljósa as a fair-haired woman in white and gold, with a staff and an orb of light",
+      fr: "Ljósa en femme blonde, vêtue de blanc et d’or, avec un sceptre et un orbe de lumière",
+    },
+    height: 1200,
+    src: ljosaHuman,
+    width: 809,
+  },
+  tenebrus: {
+    alt: {
+      en: "Tenebrus as a man in black Roman armour and a purple cloak, dark magic turning above his hand",
+      fr: "Tenebrus en homme, en armure romaine noire et cape violette, une magie sombre tournant au-dessus de sa main",
+    },
+    height: 1200,
+    src: tenebrusHuman,
+    width: 800,
+  },
+  zarko: {
+    alt: {
+      en: "Žarko as a red-haired man in an embroidered shirt and a red fur-trimmed cloak, holding fire",
+      fr: "Žarko en homme roux, en chemise brodée et cape rouge bordée de fourrure, tenant du feu",
+    },
+    height: 1200,
+    src: zarkoHuman,
+    width: 781,
+  },
+} satisfies Record<CourtId, Statue>;
+
 /** "Gongzhu of spring": what comes after an advisor's title. */
 const OF_SEASON = {
   air: { en: "of autumn", fr: "de l’automne" },
@@ -174,12 +244,13 @@ const ADVISORS = (["earth", "fire", "air", "water"] as const).flatMap(
     }))
 );
 
-const StatueImage = ({ member }: { member: CourtMember }) => {
+/** One of a member's two forms; the one not chosen fades out of its place. */
+const Form = ({ statue, shown }: { statue: Statue; shown: boolean }) => {
   const language = useLanguage();
-  const statue = STATUES[member.id];
 
   return (
     <img
+      className={shown ? undefined : "court-member__form--hidden"}
       src={statue.src}
       width={statue.width}
       height={statue.height}
@@ -190,9 +261,9 @@ const StatueImage = ({ member }: { member: CourtMember }) => {
 };
 
 /**
- * A member of the Court: their statue whole in a gold-edged niche, then
- * their title, their name, what the one or the other means, and what they
- * are.
+ * A member of the Court: whole in a gold-edged niche, a dragon first and a
+ * human at the press of a button, then their title, their name, where it
+ * comes from, and what they are.
  */
 const Member = ({
   member,
@@ -202,15 +273,25 @@ const Member = ({
   member: CourtMember;
   /** Their full title, "Gongzhu of spring". */
   title: string;
-  /** The niche's shape and light. */
+  /** The light in the niche. */
   className: string;
 }) => {
   const language = useLanguage();
+  const t = COPY[language];
+  const [human, setHuman] = useState(false);
 
   return (
     <article className="court-member">
       <div className={`court-member__niche stone--opposite ${className}`}>
-        <StatueImage member={member} />
+        <Form statue={STATUES[member.id]} shown={!human} />
+        <Form statue={HUMANS[member.id]} shown={human} />
+        <button
+          type="button"
+          className="btn court-member__turn"
+          onClick={() => setHuman(!human)}
+        >
+          {human ? t.seeDragon(member.name) : t.seeHuman(member.name)}
+        </button>
       </div>
       <div className="court-member__text">
         <p className="draconia-kicker">{title}</p>

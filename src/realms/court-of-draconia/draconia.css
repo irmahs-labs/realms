@@ -262,6 +262,14 @@
     oklch(68.5% 0.151 21.8)
   );
 }
+/* A draconoid, in its frame */
+.avatar {
+  display: block;
+  width: var(--avatar-size, 168px);
+  max-width: 100%;
+  height: auto;
+  filter: drop-shadow(2px 5px 6px var(--cut));
+}
 .medallion {
   flex: none;
   width: var(--medallion-size, 64px);
@@ -362,18 +370,12 @@
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  aspect-ratio: 1.36;
-  padding: 7% 6% 5%;
+  aspect-ratio: 1;
+  padding: 7% 6% 0;
   border-radius: 50% 50% 8px 8px / 20% 20% 8px 8px;
   box-shadow:
     inset 0 0 0 2px var(--gold),
     inset 6px 9px 20px var(--cut);
-}
-.court-member__niche--dark,
-.court-member__niche--light,
-.court-member__niche--air,
-.court-member__niche--water {
-  aspect-ratio: 1.08;
 }
 /* A pool of light behind each, in their own colour */
 .court-member__niche--dark,
@@ -397,14 +399,42 @@
     radial-gradient(circle at 50% 48%, var(--glow), transparent 66%),
     var(--ground) var(--tile) 0 0 / 600px;
 }
+.court-member__niche > * {
+  grid-area: 1 / 1;
+}
 .court-member__niche img {
   width: 100%;
   height: 100%;
+  /* Clear of the button under it */
+  padding-bottom: 84px;
   object-fit: contain;
+  transition:
+    opacity 0.5s,
+    transform 0.5s,
+    visibility 0s;
   filter: brightness(1.08) drop-shadow(6px 10px 10px oklch(0% 0 0 / 0.5));
 }
 .court-member__niche--dark img {
   filter: brightness(1.2);
+}
+.court-member__niche .court-member__form--hidden {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.94);
+  transition-delay: 0s, 0s, 0.5s;
+}
+[data-realm="court-of-draconia"] .court-member__turn {
+  z-index: 1;
+  align-self: end;
+  min-height: 46px;
+  margin-bottom: 20px;
+  padding: 6px 22px 8px;
+  background: var(--ground);
+  font: 500 16px/1.2 var(--body);
+}
+[data-realm="court-of-draconia"] .court-member__turn:not(:disabled):hover {
+  background: var(--selected);
+  color: var(--on-selected);
 }
 /* By night the niches are ivory: a fine dark edge keeps each clear of it */
 :root[data-theme="dark"] .court-member__niche img {
@@ -611,6 +641,24 @@
   font-size: 26px;
   line-height: 1.1;
 }
+.maker-looks {
+  --avatar-size: 124px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.maker-looks button {
+  padding: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.maker-looks button:hover {
+  background: var(--well);
+}
+.maker-looks [aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--gold);
+}
 .maker-roles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -640,6 +688,7 @@
 }
 /* The stone it is carved on, ivory or black with its affinity */
 .stele {
+  --avatar-size: min(280px, 74%);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
@@ -973,8 +1022,14 @@
   .plaque {
     padding: 26px 10px 16px;
   }
-  .plaque .emblem {
-    --emblem-size: 88px !important;
+  .plaque {
+    --avatar-size: 124px;
+  }
+  .court-member__niche img {
+    padding-bottom: 72px;
+  }
+  [data-realm="court-of-draconia"] .court-member__turn {
+    margin-bottom: 14px;
   }
   .plaque__name {
     font-size: 23px;
@@ -982,15 +1037,16 @@
   .plaque .plaque__what {
     font-size: 14px;
   }
-  .court-yours .emblem {
-    --emblem-size: 122px !important;
+  .court-yours .plaque {
+    --avatar-size: 168px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .court-hero__island {
     animation: none;
   }
-  .maker-disc img {
+  .maker-disc img,
+  .court-member__niche img {
     transition: none;
   }
 }

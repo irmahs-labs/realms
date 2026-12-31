@@ -1,6 +1,14 @@
 import * as z from "zod/mini";
 
-import { AFFINITIES, ELEMENTS, MAX_NAME, ROLES, TIERS } from "./rules";
+import {
+  AFFINITIES,
+  ELEMENTS,
+  FIRST_LOOK,
+  LOOKS,
+  MAX_NAME,
+  ROLES,
+  TIERS,
+} from "./rules";
 
 /**
  * What the page and the server say to each other about draconoids. Each
@@ -12,6 +20,8 @@ import { AFFINITIES, ELEMENTS, MAX_NAME, ROLES, TIERS } from "./rules";
 export const draconoidRequest = z.object({
   affinity: z.enum(AFFINITIES),
   element: z.enum(ELEMENTS),
+  /** A page opened before there were looks sends none. */
+  look: z._default(z.literal(LOOKS), FIRST_LOOK),
   name: z.string().check(z.maxLength(MAX_NAME * 4)),
   role: z.enum(ROLES),
 });
@@ -26,6 +36,7 @@ export const hallEntry = z.object({
   element: z.enum(ELEMENTS),
   /** Its own number in the hall, for an admin to take it down by. */
   id: z.string(),
+  look: z.literal(LOOKS),
   name: z.string(),
   /** Who made it, as everyone sees them: "Irma H.". */
   owner: z.string(),
