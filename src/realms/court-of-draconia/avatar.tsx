@@ -1,15 +1,9 @@
 import air1 from "./art/avatar-air-1.webp";
 import air2 from "./art/avatar-air-2.webp";
-import air3 from "./art/avatar-air-3.webp";
-import air4 from "./art/avatar-air-4.webp";
 import earth1 from "./art/avatar-earth-1.webp";
 import earth2 from "./art/avatar-earth-2.webp";
-import earth3 from "./art/avatar-earth-3.webp";
-import earth4 from "./art/avatar-earth-4.webp";
 import fire1 from "./art/avatar-fire-1.webp";
 import fire2 from "./art/avatar-fire-2.webp";
-import fire3 from "./art/avatar-fire-3.webp";
-import fire4 from "./art/avatar-fire-4.webp";
 import frameBronze from "./art/avatar-frame-bronze.webp";
 import frameGold from "./art/avatar-frame-gold.webp";
 import frameMultichrome from "./art/avatar-frame-multichrome.webp";
@@ -28,18 +22,16 @@ import stoneLightFire from "./art/avatar-stone-light-fire.webp";
 import stoneLightWater from "./art/avatar-stone-light-water.webp";
 import water1 from "./art/avatar-water-1.webp";
 import water2 from "./art/avatar-water-2.webp";
-import water3 from "./art/avatar-water-3.webp";
-import water4 from "./art/avatar-water-4.webp";
 import type { Affinity, Draconoid, Element, Look, Tier } from "./rules";
 
 type ByElement = Readonly<Record<Element, string>>;
 
-/** Four characters for each element, by look. */
+/** Two characters for each element, by look: long hair, then short. */
 const CHARACTERS: Readonly<Record<Element, Readonly<Record<Look, string>>>> = {
-  air: { 1: air1, 2: air2, 3: air3, 4: air4 },
-  earth: { 1: earth1, 2: earth2, 3: earth3, 4: earth4 },
-  fire: { 1: fire1, 2: fire2, 3: fire3, 4: fire4 },
-  water: { 1: water1, 2: water2, 3: water3, 4: water4 },
+  air: { 1: air1, 2: air2 },
+  earth: { 1: earth1, 2: earth2 },
+  fire: { 1: fire1, 2: fire2 },
+  water: { 1: water1, 2: water2 },
 };
 
 /** Ivory limestone behind the light, black volcanic stone behind the dark. */

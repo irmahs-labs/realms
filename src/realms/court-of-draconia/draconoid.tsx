@@ -45,7 +45,7 @@ const COPY = {
     letGo: "Let your draconoid go",
     letGoSure: "Sure? Press again",
     look: "Look",
-    lookName: (look: Look) => `Look ${look}`,
+    lookName: { 1: "Long hair", 2: "Short hair" },
     mirror: "its mirror:",
     name: "Name",
     nameHint: "Up to 30 letters, with spaces, hyphens or apostrophes.",
@@ -74,7 +74,7 @@ const COPY = {
     letGo: "Libérer votre draconoïde",
     letGoSure: "Sûr ? Appuyez encore",
     look: "Apparence",
-    lookName: (look: Look) => `Apparence ${look}`,
+    lookName: { 1: "Cheveux longs", 2: "Cheveux courts" },
     mirror: "son reflet :",
     name: "Nom",
     nameHint:
@@ -397,7 +397,7 @@ const DraconoidMaker = () => {
                 look={look}
                 tier={draconoid.tier}
               />
-              <span className="sr-only">{t.lookName(look)}</span>
+              <span className="sr-only">{t.lookName[look]}</span>
             </>
           )}
         </Choices>
