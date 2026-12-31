@@ -22,10 +22,10 @@ import { AFFINITY_INFO, COURT } from "./magic";
 import type { CourtId, CourtMember, Words } from "./magic";
 import { Medallion } from "./medallion";
 import { RoleSign } from "./role-sign";
-import { AFFINITIES, ELEMENTS, TIERS } from "./rules";
+import { AFFINITIES, ELEMENTS, FIRST_LOOK, TIERS } from "./rules";
 import type { Element } from "./rules";
 import { useTurning } from "./turning";
-import { useHall } from "./use-hall";
+import { useHall, useSide } from "./use-hall";
 import type { HallState } from "./use-hall";
 
 const COPY = {
@@ -390,6 +390,7 @@ const Magic = () => {
                   key={affinity}
                   element="air"
                   affinity={affinity}
+                  look={FIRST_LOOK}
                   tier="bronze"
                 />
               ))}
@@ -413,6 +414,7 @@ const Magic = () => {
                   key={tier}
                   element="fire"
                   affinity="light"
+                  look={FIRST_LOOK}
                   tier={tier}
                 />
               ))}
@@ -434,6 +436,7 @@ const Court = () => {
   const language = useLanguage();
   const t = COPY[language];
   const { hall } = useHall();
+  useSide(hall?.mine?.affinity);
 
   return (
     <main className="court">

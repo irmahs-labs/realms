@@ -117,7 +117,7 @@ describe.skipIf(!url)("the Court of Draconia's hall in Postgres", () => {
     ).rejects.toThrow();
     await expect(
       // SAFETY: a look there is no avatar for, to check the table refuses it
-      saveDraconoid(pool, ana, { ...kaela, look: 3 as 2 })
+      saveDraconoid(pool, ana, { ...kaela, look: 5 as 4 })
     ).rejects.toThrow();
   });
 });

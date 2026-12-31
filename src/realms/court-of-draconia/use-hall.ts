@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import { currentAccount } from "../../lib/account";
 import type { Account } from "../../lib/account";
+import { chooseRealmTheme } from "../../lib/theme";
 import type { Hall } from "./api";
 import { fetchHall } from "./hall-api";
+import type { Affinity } from "./rules";
 
 export interface HallState {
   /** Who is signed in: null for nobody, undefined while asking or when the server can't be reached. */
@@ -21,6 +23,15 @@ export interface HallState {
 let lastSeen: Pick<HallState, "account" | "hall"> = {
   account: undefined,
   hall: undefined,
+};
+
+/** Puts the Court on a side: ivory for the light, black for the dark. None leaves it as it is. */
+export const useSide = (side: Affinity | undefined) => {
+  useLayoutEffect(() => {
+    if (side) {
+      chooseRealmTheme(side);
+    }
+  }, [side]);
 };
 
 /** The hall and who is asking, read when the page opens. */

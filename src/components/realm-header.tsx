@@ -131,6 +131,7 @@ export const RealmHeader = ({
         href={`/${entry.slug}`}
         app={APP_NAME}
         home={t.home}
+        ownTheme={entry.ownTheme}
         lead={<RealmMenu realm={realm} here={here} />}
       />
       <nav

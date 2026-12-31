@@ -31,8 +31,8 @@ export type Tier = (typeof TIERS)[number];
 
 export const FIRST_TIER: Tier = "bronze";
 
-/** Which of its avatars it wears. Each element has only one for now, so the page offers no choice. */
-export const LOOKS = [1, 2] as const;
+/** Which of the four avatars its element has. */
+export const LOOKS = [1, 2, 3, 4] as const;
 
 export type Look = (typeof LOOKS)[number];
 

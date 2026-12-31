@@ -33,11 +33,11 @@ export const DraconoidCard = ({
 }: DraconoidCardProps) => {
   const language = useLanguage();
   const t = COPY[language];
-  const { name, element, affinity, role, tier } = draconoid;
+  const { name, element, affinity, role, look, tier } = draconoid;
 
   return (
     <article className={`plaque ${STONE[affinity]}`}>
-      <Avatar element={element} affinity={affinity} tier={tier} />
+      <Avatar element={element} affinity={affinity} look={look} tier={tier} />
       <div>
         <h3 className="display plaque__name">{name}</h3>
         <p className="plaque__what">
