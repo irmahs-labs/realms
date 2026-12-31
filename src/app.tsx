@@ -8,6 +8,7 @@ import { RealmHeader } from "./components/realm-header";
 import { APP_NAME } from "./lib/brand";
 import { useCopy, useLanguage } from "./lib/language";
 import { Link, usePath, withoutTrailingSlashes } from "./lib/router";
+import { openRealmTheme } from "./lib/theme";
 import { findPage, preloadRealm } from "./realms";
 
 // The hub's letters, styles and pictures are its own, so no other page loads them
@@ -60,6 +61,8 @@ const PageAt = ({ path }: { path: string }): ReactNode => {
     } else {
       delete document.documentElement.dataset.realm;
     }
+
+    openRealmTheme(realm?.ownTheme ? realm.slug : null);
   }, [realm]);
 
   // Once a realm's page is open, its other pages load while the browser

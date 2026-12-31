@@ -66,6 +66,8 @@ export interface Realm {
   /** The card's filename, on its pill, with a real extension. */
   legend: string;
   Icon: ComponentType;
+  /** Its pages choose light or dark themselves, so their header has no toggle. */
+  ownTheme?: boolean;
   /** Its own pages, the first at /<slug>. */
   pages: readonly RealmPage[];
 }
@@ -131,6 +133,7 @@ export const REALMS: readonly Realm[] = [
     },
     legend: "draconia.realm",
     name: { en: "Court of Draconia", fr: "Cour de Draconia" },
+    ownTheme: true,
     pages: [
       pageEntry(
         "",

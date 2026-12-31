@@ -16,11 +16,19 @@
       content="#1c2420"
       media="(prefers-color-scheme: dark)"
     />
-    <!-- Light or Dark Matcha before the first paint: the saved choice, or
-         else the device's setting. src/lib/theme.ts takes over from here. -->
+    <!-- The realm this address is in, for its own look (src/app.tsx keeps it) -->
+    <script>
+      document.documentElement.dataset.realm = location.pathname.split("/")[1];
+    </script>
+    <!-- Light or Dark Matcha before the first paint: the realm's own theme if
+         it keeps one, or the saved choice, or else the device's setting.
+         src/lib/theme.ts takes over from here. -->
     <script>
       try {
-        var saved = localStorage.getItem("theme");
+        var saved =
+          localStorage.getItem(
+            "theme:" + document.documentElement.dataset.realm
+          ) || localStorage.getItem("theme");
         document.documentElement.dataset.theme =
           saved === "light" || saved === "dark"
             ? saved
@@ -30,10 +38,6 @@
       } catch (e) {
         document.documentElement.dataset.theme = "light";
       }
-    </script>
-    <!-- The realm this address is in, for its own look (src/app.tsx keeps it) -->
-    <script>
-      document.documentElement.dataset.realm = location.pathname.split("/")[1];
     </script>
     <!-- The language, English or French, shared by every irmahs.dev app:
          src/lib/language.ts keeps it. -->

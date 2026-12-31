@@ -30,6 +30,8 @@ interface HeaderProps {
   home?: string;
   /** What the name belongs to, before "by Irma HS": "Realms" on a realm's pages. */
   app?: string;
+  /** The page picks its own theme, so there is no toggle. */
+  ownTheme?: boolean;
 }
 
 /**
@@ -47,6 +49,7 @@ export const Header = ({
   lead,
   home,
   app,
+  ownTheme = false,
 }: HeaderProps) => {
   const t = useCopy(COPY);
 
@@ -77,7 +80,7 @@ export const Header = ({
       {children ? <div className="app-header__actions">{children}</div> : null}
       <div className="app-header__end">
         <LanguageToggle />
-        <ThemeToggle />
+        {ownTheme ? null : <ThemeToggle />}
         <AccountButton />
       </div>
     </header>

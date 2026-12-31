@@ -9,12 +9,12 @@ import { useConfirm } from "../../lib/use-confirm";
 import type { HallEntry } from "./api";
 import { Clash } from "./clash";
 import { DraconoidCard } from "./draconoid-card";
-import { Medallion } from "./emblem";
 import { takeDown } from "./hall-api";
 import { AFFINITY_INFO, ELEMENT_INFO, bentElement } from "./magic";
+import { Medallion } from "./medallion";
 import { AFFINITIES, ELEMENTS, duoOf } from "./rules";
 import type { Affinity, Element } from "./rules";
-import { useHall } from "./use-hall";
+import { useHall, useSide } from "./use-hall";
 
 const COPY = {
   en: {
@@ -148,6 +148,7 @@ const Hall = () => {
   const language = useLanguage();
   const t = COPY[language];
   const { account, hall, reload } = useHall();
+  useSide(hall?.mine?.affinity);
   const confirm = useConfirm();
   const [element, setElement] = useState<Filter<Element>>("all");
   const [affinity, setAffinity] = useState<Filter<Affinity>>("all");

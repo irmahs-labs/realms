@@ -31,6 +31,10 @@ const drawn = (realm: string, here: string) => {
 const hrefs = (links: NodeListOf<Element>) =>
   [...links].map((link) => link.getAttribute("href"));
 
+/** How many theme toggles a realm's header has. */
+const toggles = (realm: string) =>
+  drawn(realm, "").querySelectorAll('[aria-label$=" mode"]').length;
+
 describe("RealmHeader", () => {
   it("puts a house button back to the hub before the realm's name", () => {
     const page = drawn("book-of-shadows", "");
@@ -65,6 +69,11 @@ describe("RealmHeader", () => {
     expect(
       page.querySelector('.realm-tabs [aria-current="page"]')?.textContent
     ).toBe("Potion Brewing");
+  });
+
+  it("leaves the theme toggle off a realm that picks its own theme", () => {
+    expect(toggles("book-of-shadows")).toBe(1);
+    expect(toggles("court-of-draconia")).toBe(0);
   });
 
   it("lists every realm and its pages in the phone's menu", () => {

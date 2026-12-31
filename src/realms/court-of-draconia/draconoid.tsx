@@ -5,6 +5,7 @@ import { signInUrl } from "../../lib/account";
 import { useLanguage } from "../../lib/language";
 import { Link } from "../../lib/router";
 import { serverWords } from "../../lib/server-words";
+import { useTheme } from "../../lib/theme";
 import { useConfirm } from "../../lib/use-confirm";
 import type { HallEntry } from "./api";
 import { Avatar } from "./avatar";
@@ -33,7 +34,7 @@ import {
   tidyName,
 } from "./rules";
 import type { Affinity, Draconoid, Element, Look, Role } from "./rules";
-import { useHall } from "./use-hall";
+import { useHall, useSide } from "./use-hall";
 
 const COPY = {
   en: {
@@ -44,7 +45,7 @@ const COPY = {
     letGo: "Let your draconoid go",
     letGoSure: "Sure? Press again",
     look: "Look",
-    lookName: (look: Look) => `Look ${look}`,
+    lookName: { 1: "Long hair", 2: "Short hair" },
     mirror: "its mirror:",
     name: "Name",
     nameHint: "Up to 30 letters, with spaces, hyphens or apostrophes.",
@@ -73,7 +74,7 @@ const COPY = {
     letGo: "Libérer votre draconoïde",
     letGoSure: "Sûr ? Appuyez encore",
     look: "Apparence",
-    lookName: (look: Look) => `Apparence ${look}`,
+    lookName: { 1: "Cheveux longs", 2: "Cheveux courts" },
     mirror: "son reflet :",
     name: "Nom",
     nameHint:
@@ -113,8 +114,8 @@ interface Choice {
   look: Look;
 }
 
-const FIRST_CHOICE: Choice = {
-  affinity: "light",
+/** A first draconoid, but for its affinity: the side the page is on. */
+const FIRST_CHOICE: Omit<Choice, "affinity"> = {
   element: "earth",
   look: FIRST_LOOK,
   name: "",
@@ -226,6 +227,7 @@ const DraconoidMaker = () => {
   const t = COPY[language];
   const { account, hall, reload } = useHall();
   const confirm = useConfirm();
+  const theme = useTheme();
   const nameField = useId();
   const formId = useId();
   // Null until the visitor changes something: until then the form shows
@@ -246,7 +248,9 @@ const DraconoidMaker = () => {
           name: mine.name,
           role: mine.role,
         }
-      : FIRST_CHOICE);
+      : { ...FIRST_CHOICE, affinity: theme });
+
+  useSide(edits || mine ? choice.affinity : undefined);
 
   const tidy = tidyName(choice.name);
   const nameOk = isValidName(tidy);
@@ -271,8 +275,10 @@ const DraconoidMaker = () => {
 
     if (result.ok) {
       setSaved(result.value);
-      setEdits(null);
       await reload();
+      // Only once the hall has it, so the old one never shows in between;
+      // anything changed meanwhile stays
+      setEdits((now) => (now === edits ? null : now));
     } else {
       setMessage(serverWords(result.message, language));
     }
@@ -352,7 +358,7 @@ const DraconoidMaker = () => {
         >
           {(element) => (
             <>
-              <img src={ELEMENT_QUARTERS[element][choice.affinity]} alt="" />
+              <img src={ELEMENT_QUARTERS[element]} alt="" />
               <span>{ELEMENT_INFO[element].name[language]}</span>
             </>
           )}
@@ -389,8 +395,9 @@ const DraconoidMaker = () => {
                 element={choice.element}
                 affinity={choice.affinity}
                 look={look}
+                tier={draconoid.tier}
               />
-              <span className="sr-only">{t.lookName(look)}</span>
+              <span className="sr-only">{t.lookName[look]}</span>
             </>
           )}
         </Choices>
@@ -418,6 +425,7 @@ const DraconoidMaker = () => {
           element={draconoid.element}
           affinity={draconoid.affinity}
           look={draconoid.look}
+          tier={draconoid.tier}
         />
         <div>
           <h3 className="display stele__name">{draconoid.name}</h3>

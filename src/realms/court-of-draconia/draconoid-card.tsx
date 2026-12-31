@@ -37,7 +37,7 @@ export const DraconoidCard = ({
 
   return (
     <article className={`plaque ${STONE[affinity]}`}>
-      <Avatar element={element} affinity={affinity} look={look} />
+      <Avatar element={element} affinity={affinity} look={look} tier={tier} />
       <div>
         <h3 className="display plaque__name">{name}</h3>
         <p className="plaque__what">
