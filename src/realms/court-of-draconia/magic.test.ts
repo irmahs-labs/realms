@@ -32,7 +32,6 @@ const allWords = (): Words[] => [
     c.being,
     c.nameMeaning,
     ...(c.season ? [c.season] : []),
-    ...(c.titleMeaning ? [c.titleMeaning] : []),
   ]),
 ];
 

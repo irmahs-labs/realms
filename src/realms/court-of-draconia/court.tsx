@@ -8,7 +8,6 @@ import ljosa from "./art/ljosa.webp";
 import tenebrus from "./art/tenebrus.webp";
 import zarko from "./art/zarko.webp";
 import { DraconoidCard } from "./draconoid-card";
-import { STONE } from "./element-art";
 import { Emblem, Medallion } from "./emblem";
 import { AFFINITY_INFO, COURT } from "./magic";
 import type { CourtId, CourtMember, Words } from "./magic";
@@ -203,24 +202,20 @@ const Member = ({
   member: CourtMember;
   /** Their full title, "Gongzhu of spring". */
   title: string;
-  /** The niche's stone and light. */
+  /** The niche's shape and light. */
   className: string;
 }) => {
   const language = useLanguage();
 
   return (
     <article className="court-member">
-      <div className={`court-member__niche ${className}`}>
+      <div className={`court-member__niche stone--opposite ${className}`}>
         <StatueImage member={member} />
       </div>
       <div className="court-member__text">
         <p className="draconia-kicker">{title}</p>
         <h3 className="display court-member__name">{member.name}</h3>
-        <p>
-          {member.titleMeaning
-            ? `${member.title[language]} ${member.titleMeaning[language]}`
-            : member.nameMeaning[language]}
-        </p>
+        <p>{member.nameMeaning[language]}</p>
         <p>
           {member.name} {member.being[language]}
         </p>
@@ -352,7 +347,7 @@ const Court = () => {
                 key={member.id}
                 member={member}
                 title={`${member.title[language]} ${language === "en" ? "of the " : ""}${AFFINITY_INFO[affinity].of[language]}`}
-                className={`court-member__niche--${affinity} ${STONE[affinity]}`}
+                className={`court-member__niche--${affinity}`}
               />
             ))}
           </div>
@@ -376,7 +371,7 @@ const Court = () => {
                 key={member.id}
                 member={member}
                 title={`${member.title[language]} ${OF_SEASON[element][language]}`}
-                className={`court-member__niche--${element} ${STONE.dark}`}
+                className={`court-member__niche--${element}`}
               />
             ))}
           </div>

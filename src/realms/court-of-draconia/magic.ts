@@ -454,9 +454,8 @@ export interface CourtMember {
   wields: Element | Affinity;
   /** What kind of dragon they are and where from: it follows their name. */
   being: Words;
+  /** Where their name comes from. */
   nameMeaning: Words;
-  /** What their title means, and in which language: it follows the title. */
-  titleMeaning: Words | null;
 }
 
 /**
@@ -478,7 +477,6 @@ export const COURT: readonly CourtMember[] = [
     ),
     season: null,
     title: w("Queen", "Reine"),
-    titleMeaning: null,
     wields: "light",
   },
   {
@@ -489,12 +487,11 @@ export const COURT: readonly CourtMember[] = [
     id: "tenebrus",
     name: "Tenebrus",
     nameMeaning: w(
-      "From Latin tenebrae, darkness.",
-      "Du latin tenebrae, les ténèbres."
+      "From Latin tenebrae, darkness, the same root as “tenebrous”.",
+      "Du latin tenebrae, l’obscurité, la même racine que « ténébreux »."
     ),
     season: null,
     title: w("King", "Roi"),
-    titleMeaning: null,
     wields: "dark",
   },
   {
@@ -505,15 +502,11 @@ export const COURT: readonly CourtMember[] = [
     id: "chunlin",
     name: "Chunlin",
     nameMeaning: w(
-      "Chinese chūn, spring, and lín, from qilin.",
-      "Du chinois chūn, le printemps, et lín, de qilin."
+      "From Chinese chun, spring, and lin, as in Qilin.",
+      "Du chinois chun, le printemps, et lin, comme dans Qilin."
     ),
     season: w("Spring", "Printemps"),
     title: w("Gongzhu", "Gongzhu"),
-    titleMeaning: w(
-      "means “princess” in Mandarin Chinese.",
-      "veut dire « princesse » en chinois mandarin."
-    ),
     wields: "earth",
   },
   {
@@ -524,15 +517,11 @@ export const COURT: readonly CourtMember[] = [
     id: "zarko",
     name: "Žarko",
     nameMeaning: w(
-      "A South Slavic name from žar, heat or embers, the same root as the Firebird (Zhar-ptitsa).",
-      "Un prénom slave du Sud, de žar, la chaleur ou les braises, la même racine que l’Oiseau de feu (Jar-ptitsa)."
+      "From South Slavic žar, embers, the same root as the Firebird (Zhar-ptitsa).",
+      "Du slave du Sud žar, les braises, la même racine que l’Oiseau de feu (Jar-ptitsa)."
     ),
     season: w("Summer", "Été"),
     title: w("Voivode", "Voïvode"),
-    titleMeaning: w(
-      "means “warlord” in the Slavic languages.",
-      "veut dire « chef de guerre » dans les langues slaves."
-    ),
     wields: "fire",
   },
   {
@@ -543,15 +532,11 @@ export const COURT: readonly CourtMember[] = [
     id: "ehecatl",
     name: "Ehecatl",
     nameMeaning: w(
-      "Nahuatl for wind, the wind god form of Quetzalcoatl.",
-      "« Vent » en nahuatl, la forme de dieu du vent de Quetzalcoatl."
+      "From Nahuatl ehecatl, wind, the name of the Aztec god of wind.",
+      "Du nahuatl ehecatl, le vent, le nom du dieu aztèque du vent."
     ),
     season: w("Autumn", "Automne"),
     title: w("Tlatoani", "Tlatoani"),
-    titleMeaning: w(
-      "means “ruler” in Nahuatl, the language of the Aztecs.",
-      "veut dire « souverain » en nahuatl, la langue des Aztèques."
-    ),
     wields: "air",
   },
   {
@@ -562,15 +547,11 @@ export const COURT: readonly CourtMember[] = [
     id: "himani",
     name: "Himani",
     nameMeaning: w(
-      "Sanskrit for snow or glacier, from hima, the same root as Himalaya.",
-      "« Neige » ou « glacier » en sanskrit, de hima, la même racine que l’Himalaya."
+      "From Sanskrit hima, snow, the same root as the Himalayas.",
+      "Du sanskrit hima, la neige, la même racine que l’Himalaya."
     ),
     season: w("Winter", "Hiver"),
     title: w("Rajkumari", "Rajkumari"),
-    titleMeaning: w(
-      "means “princess” in Sanskrit and Hindi.",
-      "veut dire « princesse » en sanskrit et en hindi."
-    ),
     wields: "water",
   },
 ];

@@ -3,9 +3,11 @@
    turns it on for the realm's pages alone: it gives the site's role tokens
    new values, so the header, the tabs, the buttons and the footer follow.
    .stone--ivory and .stone--black carve one piece in either stone, whatever
-   the theme: light draconoids in ivory, dark ones in black. */
+   the theme: light draconoids in ivory, dark ones in black. .stone--opposite
+   is the other stone from the page: black by day, ivory by night. */
 :root[data-realm="court-of-draconia"],
-.stone--ivory {
+.stone--ivory,
+:root[data-theme="dark"] .stone--opposite {
   --ground: oklch(92.2% 0.019 80.1);
   --panel: oklch(94.5% 0.019 83.1);
   --header: oklch(92.2% 0.019 80.1);
@@ -42,7 +44,8 @@
   color-scheme: light;
 }
 :root[data-realm="court-of-draconia"][data-theme="dark"],
-.stone--black {
+.stone--black,
+:root:not([data-theme="dark"]) .stone--opposite {
   --ground: oklch(26.1% 0.009 317.7);
   --panel: oklch(29.9% 0.011 319.5);
   --header: oklch(26.1% 0.009 317.7);
@@ -373,11 +376,9 @@
   aspect-ratio: 1.08;
 }
 /* A pool of light behind each, in their own colour */
-.court-member__niche--dark {
-  --glow: oklch(95% 0.043 83.1 / 0.2);
-}
+.court-member__niche--dark,
 .court-member__niche--light {
-  --glow: oklch(100% 0 0 / 0.5);
+  --glow: oklch(95% 0.043 83.1 / 0.2);
 }
 .court-member__niche--earth {
   --glow: oklch(68.8% 0.083 141.5 / 0.3);
@@ -405,8 +406,8 @@
 .court-member__niche--dark img {
   filter: brightness(1.2);
 }
-/* Ivory on ivory: a fine dark edge keeps her clear of the stone */
-.court-member__niche--light img {
+/* By night the niches are ivory: a fine dark edge keeps each clear of it */
+:root[data-theme="dark"] .court-member__niche img {
   filter: drop-shadow(0 0 1px oklch(34.8% 0.035 58 / 0.7))
     drop-shadow(8px 12px 10px oklch(34.8% 0.035 58 / 0.38));
 }
