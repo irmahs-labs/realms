@@ -29,12 +29,9 @@ const allWords = (): Words[] => [
   ),
   ...COURT.flatMap((c) => [
     c.title,
-    c.species,
-    c.creature,
-    c.origin,
+    c.being,
     c.nameMeaning,
     ...(c.season ? [c.season] : []),
-    ...(c.titleMeaning ? [c.titleMeaning] : []),
   ]),
 ];
 

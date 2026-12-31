@@ -4,6 +4,7 @@ import type { HallEntry } from "../src/realms/court-of-draconia/api";
 import type {
   Affinity,
   Element,
+  Look,
   Role,
   Tier,
 } from "../src/realms/court-of-draconia/rules";
@@ -16,18 +17,20 @@ interface DraconoidRow {
   element: Element;
   affinity: Affinity;
   role: Role;
+  look: Look;
   tier: Tier;
   created_at: Date;
 }
 
 const COLUMNS =
-  "id::text as id, owner_name, name, element, affinity, role, tier, created_at";
+  "id::text as id, owner_name, name, element, affinity, role, look, tier, created_at";
 
 const entryOf = (row: DraconoidRow): HallEntry => ({
   affinity: row.affinity,
   at: row.created_at.toISOString(),
   element: row.element,
   id: row.id,
+  look: row.look,
   name: row.name,
   owner: row.owner_name,
   role: row.role,
@@ -69,6 +72,7 @@ export interface DraconoidFields {
   element: Element;
   affinity: Affinity;
   role: Role;
+  look: Look;
 }
 
 /**
@@ -81,14 +85,15 @@ export const saveDraconoid = async (
   fields: DraconoidFields
 ): Promise<HallEntry> => {
   const { rows } = await pool.query<DraconoidRow>(
-    `insert into court_of_draconia_draconoids (user_id, owner_name, name, element, affinity, role)
-     values ($1, $2, $3, $4, $5, $6)
+    `insert into court_of_draconia_draconoids (user_id, owner_name, name, element, affinity, role, look)
+     values ($1, $2, $3, $4, $5, $6, $7)
      on conflict (user_id) do update set
        owner_name = excluded.owner_name,
        name = excluded.name,
        element = excluded.element,
        affinity = excluded.affinity,
        role = excluded.role,
+       look = excluded.look,
        updated_at = now()
      returning ${COLUMNS}`,
     [
@@ -98,6 +103,7 @@ export const saveDraconoid = async (
       fields.element,
       fields.affinity,
       fields.role,
+      fields.look,
     ]
   );
 

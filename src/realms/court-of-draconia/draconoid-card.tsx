@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 import { useLanguage } from "../../lib/language";
+import { Avatar } from "./avatar";
 import { STONE } from "./element-art";
-import { Emblem } from "./emblem";
 import { ROLE_INFO, TIER_INFO, bentElement } from "./magic";
 import type { Draconoid } from "./rules";
 
@@ -22,7 +22,7 @@ interface DraconoidCardProps {
 
 /**
  * A draconoid as an arched plaque, carved in ivory stone when it is light
- * and black when it is dark: its emblem, its name, and what it is, "Bronze
+ * and black when it is dark: its avatar, its name, and what it is, "Bronze
  * · Dark fire · Seer".
  */
 export const DraconoidCard = ({
@@ -33,11 +33,11 @@ export const DraconoidCard = ({
 }: DraconoidCardProps) => {
   const language = useLanguage();
   const t = COPY[language];
-  const { name, element, affinity, role, tier } = draconoid;
+  const { name, element, affinity, role, look, tier } = draconoid;
 
   return (
     <article className={`plaque ${STONE[affinity]}`}>
-      <Emblem element={element} affinity={affinity} tier={tier} size={122} />
+      <Avatar element={element} affinity={affinity} look={look} />
       <div>
         <h3 className="display plaque__name">{name}</h3>
         <p className="plaque__what">

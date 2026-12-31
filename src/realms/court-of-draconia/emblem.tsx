@@ -12,9 +12,9 @@ interface EmblemProps {
 }
 
 /**
- * A draconoid's emblem: its element's carving, in the light or dark shade
- * of its stone, held in a hexagon of its tier's metal. The words beside it
- * always say what it is, so it is never read out.
+ * An element's carving, in the light or dark shade of its stone, held in a
+ * hexagon of a tier's metal: how the Court's page shows the tiers. The words
+ * beside it always say what it is, so it is never read out.
  */
 export const Emblem = ({ element, affinity, tier, size = 96 }: EmblemProps) => {
   // SAFETY: a CSS variable, which React's CSSProperties doesn't list

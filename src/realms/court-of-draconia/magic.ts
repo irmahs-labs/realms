@@ -448,123 +448,110 @@ export interface CourtMember {
   id: CourtId;
   name: string;
   title: Words;
-  /** Spring to winter for the four rulers; none for the queen and king. */
+  /** Spring to winter for the four advisors; none for the queen and king. */
   season: Words | null;
-  species: Words;
-  creature: Words;
   /** The element they wield; the queen and king wield light and dark themselves. */
   wields: Element | Affinity;
-  origin: Words;
+  /** What kind of dragon they are and where from: it follows their name. */
+  being: Words;
+  /** Where their name comes from. */
   nameMeaning: Words;
-  /** What their title means, in which language and where: it follows the title. */
-  titleMeaning: Words | null;
 }
 
 /**
- * The six original elemental wielders: a light queen and a dark king, and a
- * dragon ruler for each season, each holding a title from their own region.
+ * The six original elemental wielders: the two rulers, a light queen and a
+ * dark king, and their four advisors, one for each season, each holding a
+ * title from their own region.
  */
 export const COURT: readonly CourtMember[] = [
   {
-    creature: w("Faerie dragon", "Dragon féerique"),
+    being: w(
+      "is a faerie dragon, a fae from Northern Europe.",
+      "est un dragon féerique, une fée d’Europe du Nord."
+    ),
     id: "ljosa",
     name: "Ljósa",
     nameMeaning: w(
       "From Old Norse ljós, light, the same root as the light elves (Ljósálfar).",
       "Du vieux norrois ljós, la lumière, la même racine que les elfes de lumière (Ljósálfar)."
     ),
-    origin: w("Northern Europe", "Europe du Nord"),
     season: null,
-    species: w("Fae", "Fée"),
     title: w("Queen", "Reine"),
-    titleMeaning: null,
     wields: "light",
   },
   {
-    creature: w("Dragon", "Dragon"),
+    being: w(
+      "is a dragon, a Draco from Western Europe.",
+      "est un dragon, un Draco d’Europe de l’Ouest."
+    ),
     id: "tenebrus",
     name: "Tenebrus",
     nameMeaning: w(
-      "From Latin tenebrae, darkness.",
-      "Du latin tenebrae, les ténèbres."
+      "From Latin tenebrae, darkness, the same root as “tenebrous”.",
+      "Du latin tenebrae, l’obscurité, la même racine que « ténébreux »."
     ),
-    origin: w("Western Europe", "Europe de l’Ouest"),
     season: null,
-    species: w("Draco", "Draco"),
     title: w("King", "Roi"),
-    titleMeaning: null,
     wields: "dark",
   },
   {
-    creature: w("Drake", "Drake"),
+    being: w(
+      "is a drake, a Qilin from East Asia.",
+      "est un drake, un Qilin d’Asie de l’Est."
+    ),
     id: "chunlin",
     name: "Chunlin",
     nameMeaning: w(
-      "Chinese chūn, spring, and lín, from qilin.",
-      "Du chinois chūn, le printemps, et lín, de qilin."
+      "From Chinese chun, spring, and lin, as in Qilin.",
+      "Du chinois chun, le printemps, et lin, comme dans Qilin."
     ),
-    origin: w("East Asia", "Asie de l’Est"),
     season: w("Spring", "Printemps"),
-    species: w("Qilin", "Qilin"),
     title: w("Gongzhu", "Gongzhu"),
-    titleMeaning: w(
-      "means “princess” in Mandarin Chinese, from China.",
-      "veut dire « princesse » en chinois mandarin, en Chine."
-    ),
     wields: "earth",
   },
   {
-    creature: w("Wyvern", "Vouivre"),
+    being: w(
+      "is a wyvern, a Zilant from Eastern Europe.",
+      "est une vouivre, un Zilant d’Europe de l’Est."
+    ),
     id: "zarko",
     name: "Žarko",
     nameMeaning: w(
-      "A South Slavic name from žar, heat or embers, the same root as the Firebird (Zhar-ptitsa).",
-      "Un prénom slave du Sud, de žar, la chaleur ou les braises, la même racine que l’Oiseau de feu (Jar-ptitsa)."
+      "From South Slavic žar, embers, the same root as the Firebird (Zhar-ptitsa).",
+      "Du slave du Sud žar, les braises, la même racine que l’Oiseau de feu (Jar-ptitsa)."
     ),
-    origin: w("Eastern Europe", "Europe de l’Est"),
     season: w("Summer", "Été"),
-    species: w("Zilant", "Zilant"),
     title: w("Voivode", "Voïvode"),
-    titleMeaning: w(
-      "means “warlord” in the Slavic languages of Eastern Europe. It was also the title of a province’s governor.",
-      "veut dire « chef de guerre » dans les langues slaves d’Europe de l’Est. C’était aussi le titre du gouverneur d’une province."
-    ),
     wields: "fire",
   },
   {
-    creature: w("Amphiptere", "Amphiptère"),
+    being: w(
+      "is an amphiptere, a Quetzalcoatl from Mesoamerica.",
+      "est un amphiptère, un Quetzalcoatl de Mésoamérique."
+    ),
     id: "ehecatl",
     name: "Ehecatl",
     nameMeaning: w(
-      "Nahuatl for wind, the wind god form of Quetzalcoatl.",
-      "« Vent » en nahuatl, la forme de dieu du vent de Quetzalcoatl."
+      "From Nahuatl ehecatl, wind, the name of the Aztec god of wind.",
+      "Du nahuatl ehecatl, le vent, le nom du dieu aztèque du vent."
     ),
-    origin: w("Mesoamerica", "Mésoamérique"),
     season: w("Autumn", "Automne"),
-    species: w("Quetzalcoatl", "Quetzalcoatl"),
     title: w("Tlatoani", "Tlatoani"),
-    titleMeaning: w(
-      "means “ruler” in Nahuatl, the language of the Aztecs, from Mexico. Literally, “the one who speaks”.",
-      "veut dire « souverain » en nahuatl, la langue des Aztèques, au Mexique. Littéralement, « celui qui parle »."
-    ),
     wields: "air",
   },
   {
-    creature: w("Sea serpent", "Serpent de mer"),
+    being: w(
+      "is a sea serpent, a Naga from South and Southeast Asia.",
+      "est un serpent de mer, un Naga d’Asie du Sud et du Sud-Est."
+    ),
     id: "himani",
     name: "Himani",
     nameMeaning: w(
-      "Sanskrit for snow or glacier, from hima, the same root as Himalaya.",
-      "« Neige » ou « glacier » en sanskrit, de hima, la même racine que l’Himalaya."
+      "From Sanskrit hima, snow, the same root as the Himalayas.",
+      "Du sanskrit hima, la neige, la même racine que l’Himalaya."
     ),
-    origin: w("South and Southeast Asia", "Asie du Sud et du Sud-Est"),
     season: w("Winter", "Hiver"),
-    species: w("Naga", "Naga"),
     title: w("Rajkumari", "Rajkumari"),
-    titleMeaning: w(
-      "means “princess” in Sanskrit and Hindi, from India. Literally, “the king’s daughter”.",
-      "veut dire « princesse » en sanskrit et en hindi, en Inde. Littéralement, « la fille du roi »."
-    ),
     wields: "water",
   },
 ];

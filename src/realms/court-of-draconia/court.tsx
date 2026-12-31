@@ -1,11 +1,19 @@
+import { useState } from "react";
+
 import { useLanguage } from "../../lib/language";
 import { Link } from "../../lib/router";
+import chunlinHuman from "./art/chunlin-human.webp";
 import chunlin from "./art/chunlin.webp";
+import ehecatlHuman from "./art/ehecatl-human.webp";
 import ehecatl from "./art/ehecatl.webp";
+import himaniHuman from "./art/himani-human.webp";
 import himani from "./art/himani.webp";
 import island from "./art/island.webp";
+import ljosaHuman from "./art/ljosa-human.webp";
 import ljosa from "./art/ljosa.webp";
+import tenebrusHuman from "./art/tenebrus-human.webp";
 import tenebrus from "./art/tenebrus.webp";
+import zarkoHuman from "./art/zarko-human.webp";
 import zarko from "./art/zarko.webp";
 import { DraconoidCard } from "./draconoid-card";
 import { Emblem, Medallion } from "./emblem";
@@ -19,12 +27,15 @@ import type { HallState } from "./use-hall";
 
 const COPY = {
   en: {
+    advisorsLead:
+      "Each advisor watches over a season of Draconia: master of its element, and governor of its region.",
+    advisorsTitle: "The four advisors",
     become: "Become a draconoid",
     change: "Change your draconoid",
     hall: "Meet everyone’s draconoids",
     island:
       "A pale faerie dragon lies on a carved disc of the four elements and looks down at a great dark dragon",
-    lead: "Two rulers, four elements, and a place for you among the draconoids: half human, half dragon.",
+    lead: "Two rulers and their four advisors, maintaining the balance of Draconia: a place where draconoids, half human and half dragon, thrive.",
     layers: {
       affinity:
         "Light moves outward (growth, release, radiance), dark inward (depth, density, what is hidden). Every light power has a mirrored dark one.",
@@ -42,21 +53,23 @@ const COPY = {
     },
     noHall:
       "The hall can’t be reached right now, so your draconoid can’t be shown.",
-    rulers: "The king and the queen",
-    seasonsLead:
-      "Each holds a title from their own region, and one of the four elements.",
-    seasonsTitle: "A ruler for every season",
+    rulersTitle: "The two rulers",
+    seeDragon: (name: string) => `See ${name} as a dragon`,
+    seeHuman: (name: string) => `See ${name} as a human`,
     title: "Court of Draconia",
     ultimates: "See the duo ultimates",
     yours: "Your draconoid",
   },
   fr: {
+    advisorsLead:
+      "Chaque conseiller veille sur une saison de Draconia : maître de son élément, et gouverneur de sa région.",
+    advisorsTitle: "Les quatre conseillers",
     become: "Devenir draconoïde",
     change: "Changer votre draconoïde",
     hall: "Rencontrer les draconoïdes de tout le monde",
     island:
       "Un pâle dragon féerique, couché sur un disque sculpté des quatre éléments, regarde un grand dragon sombre",
-    lead: "Deux souverains, quatre éléments, et une place pour vous parmi les draconoïdes : mi-humains, mi-dragons.",
+    lead: "Deux souverains et leurs quatre conseillers maintiennent l’équilibre de Draconia : un lieu où s’épanouissent les draconoïdes, mi-humains, mi-dragons.",
     layers: {
       affinity:
         "La lumière va vers l’extérieur (croissance, libération, rayonnement), l’ombre vers l’intérieur (profondeur, densité, ce qui est caché). Chaque pouvoir de lumière a son reflet d’ombre.",
@@ -74,10 +87,9 @@ const COPY = {
     },
     noHall:
       "La salle est injoignable pour le moment : votre draconoïde ne peut pas s’afficher.",
-    rulers: "Le roi et la reine",
-    seasonsLead:
-      "Chacun porte un titre de sa propre région, et l’un des quatre éléments.",
-    seasonsTitle: "Un souverain pour chaque saison",
+    rulersTitle: "Les deux souverains",
+    seeDragon: (name: string) => `Voir ${name} sous forme de dragon`,
+    seeHuman: (name: string) => `Voir ${name} sous forme humaine`,
     title: "Cour de Draconia",
     ultimates: "Voir les ultimes en duo",
     yours: "Votre draconoïde",
@@ -91,7 +103,7 @@ interface Statue {
   alt: Words;
 }
 
-/** Each member's statue, by their id in COURT. */
+/** Each member's statue as a dragon, by their id in COURT. */
 const STATUES = {
   chunlin: {
     alt: {
@@ -149,7 +161,65 @@ const STATUES = {
   },
 } satisfies Record<CourtId, Statue>;
 
-/** "Gongzhu of spring": what comes after a season ruler's title. */
+/** The same six in human form. */
+const HUMANS = {
+  chunlin: {
+    alt: {
+      en: "Chunlin as a woman in flowing green robes with plum blossoms, small antlers and floating rocks",
+      fr: "Chunlin en femme, en robe verte fluide fleurie de prunier, avec de petits bois et des rochers flottants",
+    },
+    height: 1200,
+    src: chunlinHuman,
+    width: 792,
+  },
+  ehecatl: {
+    alt: {
+      en: "Ehecatl as a man in a feathered headdress and cloak, wind and autumn leaves around him",
+      fr: "Ehecatl en homme, coiffe et cape de plumes, entouré de vent et de feuilles d’automne",
+    },
+    height: 1200,
+    src: ehecatlHuman,
+    width: 804,
+  },
+  himani: {
+    alt: {
+      en: "Himani as a woman in a blue and white sari with pearls and lotuses, water curling from her hand",
+      fr: "Himani en femme, en sari bleu et blanc orné de perles et de lotus, l’eau s’enroulant devant sa main",
+    },
+    height: 1200,
+    src: himaniHuman,
+    width: 749,
+  },
+  ljosa: {
+    alt: {
+      en: "Ljósa as a fair-haired woman in white and gold, with a staff and an orb of light",
+      fr: "Ljósa en femme blonde, vêtue de blanc et d’or, avec un sceptre et un orbe de lumière",
+    },
+    height: 1200,
+    src: ljosaHuman,
+    width: 809,
+  },
+  tenebrus: {
+    alt: {
+      en: "Tenebrus as a man in black Roman armour and a purple cloak, dark magic turning above his hand",
+      fr: "Tenebrus en homme, en armure romaine noire et cape violette, une magie sombre tournant au-dessus de sa main",
+    },
+    height: 1200,
+    src: tenebrusHuman,
+    width: 800,
+  },
+  zarko: {
+    alt: {
+      en: "Žarko as a red-haired man in an embroidered shirt and a red fur-trimmed cloak, holding fire",
+      fr: "Žarko en homme roux, en chemise brodée et cape rouge bordée de fourrure, tenant du feu",
+    },
+    height: 1200,
+    src: zarkoHuman,
+    width: 781,
+  },
+} satisfies Record<CourtId, Statue>;
+
+/** "Gongzhu of spring": what comes after an advisor's title. */
 const OF_SEASON = {
   air: { en: "of autumn", fr: "de l’automne" },
   earth: { en: "of spring", fr: "du printemps" },
@@ -165,8 +235,8 @@ const RULERS = (["dark", "light"] as const).flatMap((affinity) =>
   }))
 );
 
-/** The four season rulers, spring to winter. */
-const SEASON_RULERS = (["earth", "fire", "air", "water"] as const).flatMap(
+/** The four advisors, spring to winter. */
+const ADVISORS = (["earth", "fire", "air", "water"] as const).flatMap(
   (element) =>
     COURT.filter((member) => member.wields === element).map((member) => ({
       element,
@@ -174,12 +244,13 @@ const SEASON_RULERS = (["earth", "fire", "air", "water"] as const).flatMap(
     }))
 );
 
-const StatueImage = ({ member }: { member: CourtMember }) => {
+/** One of a member's two forms; the one not chosen fades out of its place. */
+const Form = ({ statue, shown }: { statue: Statue; shown: boolean }) => {
   const language = useLanguage();
-  const statue = STATUES[member.id];
 
   return (
     <img
+      className={shown ? undefined : "court-member__form--hidden"}
       src={statue.src}
       width={statue.width}
       height={statue.height}
@@ -189,15 +260,48 @@ const StatueImage = ({ member }: { member: CourtMember }) => {
   );
 };
 
-/** What a member is and where from: "Qilin · Drake · East Asia". */
-const What = ({ member }: { member: CourtMember }) => {
+/**
+ * A member of the Court: whole in a gold-edged niche, a dragon first and a
+ * human at the press of a button, then their title, their name, where it
+ * comes from, and what they are.
+ */
+const Member = ({
+  member,
+  title,
+  className,
+}: {
+  member: CourtMember;
+  /** Their full title, "Gongzhu of spring". */
+  title: string;
+  /** The light in the niche. */
+  className: string;
+}) => {
   const language = useLanguage();
+  const t = COPY[language];
+  const [human, setHuman] = useState(false);
 
   return (
-    <p>
-      {member.species[language]} · {member.creature[language]} ·{" "}
-      {member.origin[language]}
-    </p>
+    <article className="court-member">
+      <div className={`court-member__niche stone--opposite ${className}`}>
+        <Form statue={STATUES[member.id]} shown={!human} />
+        <Form statue={HUMANS[member.id]} shown={human} />
+        <button
+          type="button"
+          className="btn court-member__turn"
+          onClick={() => setHuman(!human)}
+        >
+          {human ? t.seeDragon(member.name) : t.seeHuman(member.name)}
+        </button>
+      </div>
+      <div className="court-member__text">
+        <p className="draconia-kicker">{title}</p>
+        <h3 className="display court-member__name">{member.name}</h3>
+        <p>{member.nameMeaning[language]}</p>
+        <p>
+          {member.name} {member.being[language]}
+        </p>
+      </div>
+    </article>
   );
 };
 
@@ -313,60 +417,43 @@ const Court = () => {
         </div>
       </div>
 
-      <section className="court-rulers" aria-label={t.rulers}>
-        {RULERS.map(({ affinity, member }) => (
-          <article
-            key={member.id}
-            className={`court-ruler court-ruler--${affinity} ${affinity === "dark" ? "stone--black" : "stone--ivory"}`}
-          >
-            <div className="court-ruler__statue">
-              <StatueImage member={member} />
-            </div>
-            <div className="court-ruler__text">
-              <p className="draconia-kicker">
-                {member.title[language]} {language === "en" ? "of the " : ""}
-                {AFFINITY_INFO[affinity].of[language]}
-              </p>
-              <h3 className="display court-ruler__name">{member.name}</h3>
-              <What member={member} />
-              <p>{member.nameMeaning[language]}</p>
-            </div>
-          </article>
-        ))}
+      <section className="court-section" aria-labelledby="court-rulers">
+        <div className="draconia-wrap">
+          <h2 id="court-rulers" className="display draconia-title">
+            {t.rulersTitle}
+          </h2>
+          <div className="court-members">
+            {RULERS.map(({ affinity, member }) => (
+              <Member
+                key={member.id}
+                member={member}
+                title={`${member.title[language]} ${language === "en" ? "of the " : ""}${AFFINITY_INFO[affinity].of[language]}`}
+                className={`court-member__niche--${affinity}`}
+              />
+            ))}
+          </div>
+        </div>
       </section>
 
-      <section className="court-section" aria-labelledby="court-seasons">
+      <section
+        className="court-section court-section--next"
+        aria-labelledby="court-advisors"
+      >
         <div className="draconia-wrap">
           <div className="draconia-head">
-            <h2 id="court-seasons" className="display draconia-title">
-              {t.seasonsTitle}
+            <h2 id="court-advisors" className="display draconia-title">
+              {t.advisorsTitle}
             </h2>
-            <p className="draconia-lead">{t.seasonsLead}</p>
+            <p className="draconia-lead">{t.advisorsLead}</p>
           </div>
-          <div className="court-niches">
-            {SEASON_RULERS.map(({ element, member }) => (
-              <article key={member.id} className="court-niche">
-                <div
-                  className={`court-niche__arch court-niche__arch--${element} stone--black`}
-                >
-                  <StatueImage member={member} />
-                </div>
-                <div className="court-niche__text">
-                  <p className="draconia-kicker">
-                    {member.title[language]} {OF_SEASON[element][language]}
-                  </p>
-                  <h3 className="display court-niche__name">{member.name}</h3>
-                  <What member={member} />
-                  {member.titleMeaning ? (
-                    <p className="court-niche__title">
-                      <strong className="display">
-                        {member.title[language]}
-                      </strong>{" "}
-                      {member.titleMeaning[language]}
-                    </p>
-                  ) : null}
-                </div>
-              </article>
+          <div className="court-members">
+            {ADVISORS.map(({ element, member }) => (
+              <Member
+                key={member.id}
+                member={member}
+                title={`${member.title[language]} ${OF_SEASON[element][language]}`}
+                className={`court-member__niche--${element}`}
+              />
             ))}
           </div>
         </div>
