@@ -387,6 +387,7 @@
   --light-rim: oklch(80% 0.14 82);
 }
 .court-member__niche--dark {
+  --glow: oklch(62% 0.16 300 / 0.42);
   --light-core: oklch(82% 0.1 305);
   --light-rim: oklch(48% 0.2 300);
 }

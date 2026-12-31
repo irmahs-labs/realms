@@ -167,57 +167,57 @@ const STATUES = {
 const HUMANS = {
   chunlin: {
     alt: {
-      en: "Chunlin as a woman in flowing green robes with plum blossoms, small antlers and floating rocks",
-      fr: "Chunlin en femme, en robe verte fluide fleurie de prunier, avec de petits bois et des rochers flottants",
+      en: "Chunlin as a woman in flowing green and white robes with plum blossoms and small antlers, a flowering branch and mossy rocks circling her hand",
+      fr: "Chunlin en femme, en robe verte et blanche fleurie de prunier, avec de petits bois, une branche en fleurs et des rochers moussus autour de sa main",
     },
     height: 1200,
     src: chunlinHuman,
-    width: 792,
+    width: 784,
   },
   ehecatl: {
     alt: {
-      en: "Ehecatl as a man in a feathered headdress and cloak, wind and autumn leaves around him",
-      fr: "Ehecatl en homme, coiffe et cape de plumes, entouré de vent et de feuilles d’automne",
+      en: "Ehecatl as a man in a feathered headdress and a cloak of autumn feathers, wind and leaves turning above his hand",
+      fr: "Ehecatl en homme, coiffe de plumes et cape aux plumes d’automne, le vent et des feuilles tournant au-dessus de sa main",
     },
     height: 1200,
     src: ehecatlHuman,
-    width: 804,
+    width: 792,
   },
   himani: {
     alt: {
-      en: "Himani as a woman in a blue and white sari with pearls and lotuses, water curling from her hand",
-      fr: "Himani en femme, en sari bleu et blanc orné de perles et de lotus, l’eau s’enroulant devant sa main",
+      en: "Himani as a woman in a blue and lilac sari with pearls and a lotus crown, water curling around her",
+      fr: "Himani en femme, en sari bleu et lilas orné de perles, avec une couronne de lotus, l’eau s’enroulant autour d’elle",
     },
     height: 1200,
     src: himaniHuman,
-    width: 749,
+    width: 785,
   },
   ljosa: {
     alt: {
-      en: "Ljósa as a fair-haired woman in white and gold, with a staff and an orb of light",
-      fr: "Ljósa en femme blonde, vêtue de blanc et d’or, avec un sceptre et un orbe de lumière",
+      en: "Ljósa as a fair-haired woman in white, gold and a fur mantle, with a staff and a star of light above her hand",
+      fr: "Ljósa en femme blonde, vêtue de blanc et d’or sous un manteau de fourrure, avec un sceptre et une étoile de lumière au-dessus de sa main",
     },
     height: 1200,
     src: ljosaHuman,
-    width: 809,
+    width: 791,
   },
   tenebrus: {
     alt: {
-      en: "Tenebrus as a man in black Roman armour and a purple cloak, dark magic turning above his hand",
-      fr: "Tenebrus en homme, en armure romaine noire et cape violette, une magie sombre tournant au-dessus de sa main",
+      en: "Tenebrus as a man in black Roman armour, a dark cloak and a gold laurel crown, purple smoke rising from his hand",
+      fr: "Tenebrus en homme, en armure romaine noire, cape sombre et couronne de laurier dorée, une fumée violette s’élevant de sa main",
     },
     height: 1200,
     src: tenebrusHuman,
-    width: 800,
+    width: 776,
   },
   zarko: {
     alt: {
-      en: "Žarko as a red-haired man in an embroidered shirt and a red fur-trimmed cloak, holding fire",
-      fr: "Žarko en homme roux, en chemise brodée et cape rouge bordée de fourrure, tenant du feu",
+      en: "Žarko as a dark-haired man in an embroidered shirt, a red fur-trimmed cloak and a crown of wheat, with fire around him",
+      fr: "Žarko en homme brun, en chemise brodée, cape rouge bordée de fourrure et couronne de blé, entouré de feu",
     },
     height: 1200,
     src: zarkoHuman,
-    width: 781,
+    width: 801,
   },
 } satisfies Record<CourtId, Statue>;
 
