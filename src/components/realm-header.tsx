@@ -6,6 +6,7 @@ import { Icon } from "../lib/icon";
 import { useCopy, useLanguage } from "../lib/language";
 import { Link } from "../lib/router";
 import { REALMS, pathOf, realmOf } from "../realms";
+import { RealmIcon } from "./app-icons";
 import { Header } from "./header";
 
 const COPY = {
@@ -126,7 +127,7 @@ export const RealmHeader = ({
   return (
     <>
       <Header
-        icon={<entry.Icon />}
+        icon={<RealmIcon slug={entry.slug} />}
         name={name}
         href={`/${entry.slug}`}
         app={APP_NAME}
