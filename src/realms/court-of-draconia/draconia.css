@@ -1,5 +1,5 @@
 /* The Court of Draconia's own look: ivory limestone by day, black volcanic
-   stone by night, with gold in the cracks. <html data-realm> (src/app.tsx)
+   stone by night, edged in gold. <html data-realm> (src/app.tsx)
    turns it on for the realm's pages alone: it gives the site's role tokens
    new values, so the header, the tabs, the buttons and the footer follow.
    .stone--ivory and .stone--black carve one piece in either stone, whatever
@@ -292,18 +292,6 @@
 }
 
 /* ── the Court ── */
-.court-hero {
-  position: relative;
-  isolation: isolate;
-}
-/* One gold crack, behind the island's foot */
-.court-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("./art/veins.webp") calc(50% + 900px) -30px / 1700px no-repeat;
-}
 .court-hero__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -1005,9 +993,6 @@
     width: min(100%, 520px);
     max-height: 52dvh;
     margin-inline: auto;
-  }
-  .court-hero::before {
-    display: none;
   }
   .court-layers {
     grid-template-columns: repeat(2, minmax(0, 1fr));
