@@ -205,70 +205,19 @@
 }
 
 /* ── carvings ── */
-.emblem {
-  flex: none;
-  display: inline-grid;
-  filter: drop-shadow(2px 4px 4px var(--cut));
-}
-.emblem__metal {
-  display: grid;
-  place-items: center;
-  width: var(--emblem-size);
-  aspect-ratio: 0.88;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-}
-.emblem__metal img {
-  width: 88%;
-  height: 88%;
-  object-fit: cover;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-}
-/* A tier's metal is artwork, the same in both themes */
-.emblem__metal--bronze {
-  background: linear-gradient(
-    135deg in oklch,
-    oklch(77.4% 0.097 63),
-    oklch(48.6% 0.102 53.8) 45%,
-    oklch(67.4% 0.114 60.8) 60%,
-    oklch(39.9% 0.087 52.2)
-  );
-}
-.emblem__metal--silver {
-  background: linear-gradient(
-    135deg in oklch,
-    oklch(98.8% 0.003 264.5),
-    oklch(65.9% 0.017 266.2) 45%,
-    oklch(91.5% 0.01 261.8) 60%,
-    oklch(55.1% 0.017 264.4)
-  );
-}
-.emblem__metal--gold {
-  background: linear-gradient(
-    135deg in oklch,
-    oklch(92.9% 0.085 93),
-    oklch(66.3% 0.115 78.9) 45%,
-    oklch(86.5% 0.108 88.2) 60%,
-    oklch(51.8% 0.097 77.3)
-  );
-}
-.emblem__metal--multichrome {
-  background: conic-gradient(
-    from 40deg in oklch,
-    oklch(68.5% 0.151 21.8),
-    oklch(87.2% 0.113 90),
-    oklch(77.6% 0.086 165.5),
-    oklch(69% 0.124 261.1),
-    oklch(68.3% 0.146 306.2),
-    oklch(68.5% 0.151 21.8)
-  );
-}
-/* A draconoid, in its frame */
+/* A draconoid: stone, character, frame and gem, one on the other */
 .avatar {
-  display: block;
-  width: var(--avatar-size, 168px);
+  flex: none;
+  display: grid;
+  width: var(--avatar-size, 176px);
   max-width: 100%;
-  height: auto;
+  aspect-ratio: 1;
   filter: drop-shadow(2px 5px 6px var(--cut));
+}
+.avatar img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
 }
 .medallion {
   flex: none;
@@ -362,9 +311,6 @@
   aspect-ratio: 1;
   padding: 7% 6% 0;
   border-radius: 50% 50% 8px 8px / 20% 20% 8px 8px;
-  box-shadow:
-    inset 0 0 0 2px var(--gold),
-    inset 6px 9px 20px var(--cut);
 }
 /* A pool of light behind each, in their own colour, and the light they
    turn in: its heart and its edge */
@@ -399,10 +345,49 @@
   --light-core: oklch(94% 0.05 235);
   --light-rim: oklch(58% 0.17 262);
 }
-[data-realm="court-of-draconia"] .court-member__niche {
+/* Behind each, a slab with gold in its cracks: one stone for the rulers,
+   another for the advisors, black by day and ivory by night. Neighbours
+   are mirrored, so no two niches look the same */
+.court-member {
+  --slab-black: url("./art/niche-black-advisors.webp");
+  --slab-ivory: url("./art/niche-ivory-advisors.webp");
+}
+.court-member:nth-child(n + 3) {
+  --slab-black: url("./art/niche-black-advisors-2.webp");
+  --slab-ivory: url("./art/niche-ivory-advisors-2.webp");
+}
+.court-members--rulers .court-member {
+  --slab-black: url("./art/niche-black-rulers.webp");
+  --slab-ivory: url("./art/niche-ivory-rulers.webp");
+}
+.court-member__niche {
+  isolation: isolate;
+}
+.court-member__niche::before,
+.court-member__niche::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+.court-member__niche::before {
   background:
-    radial-gradient(circle at 50% 48%, var(--glow), transparent 66%),
-    var(--ground) var(--tile) 0 0 / 600px;
+    radial-gradient(circle at 50% 48%, var(--glow), transparent 62%),
+    var(--slab-black) 50% 50% / cover;
+}
+:root[data-theme="dark"] .court-member__niche::before {
+  background:
+    radial-gradient(circle at 50% 48%, var(--glow), transparent 62%),
+    var(--slab-ivory) 50% 50% / cover;
+}
+.court-member:nth-child(even) .court-member__niche::before {
+  scale: -1 1;
+}
+.court-member__niche::after {
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    inset 6px 9px 20px var(--cut);
 }
 .court-member__niche > * {
   grid-area: 1 / 1;
@@ -432,18 +417,44 @@
   border-radius: inherit;
   pointer-events: none;
 }
-[data-realm="court-of-draconia"] .court-member__turn {
+.court-member__turn {
   z-index: 1;
   align-self: end;
-  min-height: 46px;
-  margin-bottom: 20px;
-  padding: 6px 22px 8px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   background: var(--ground);
-  font: 500 16px/1.2 var(--body);
+  color: var(--gold-text);
+  box-shadow:
+    inset 0 0 0 1.5px var(--gold),
+    2px 4px 10px oklch(0% 0 0 / 0.4);
 }
-[data-realm="court-of-draconia"] .court-member__turn:not(:disabled):hover {
-  background: var(--selected);
-  color: var(--on-selected);
+.court-member__turn svg {
+  width: 36px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.court-member__turn .court-member__star {
+  fill: currentcolor;
+  stroke: none;
+}
+.court-member__turn[data-turned="true"] svg {
+  rotate: 180deg;
+}
+@media (hover: hover) {
+  .court-member__turn:hover {
+    background: var(--selected);
+    color: var(--on-selected);
+  }
 }
 /* By night the niches are ivory: a fine dark edge keeps each clear of it */
 :root[data-theme="dark"] .court-member__niche img {
@@ -481,6 +492,7 @@
   font-size: 26px;
 }
 .court-layers__art {
+  --avatar-size: 76px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -489,8 +501,8 @@
 .court-layers__art .medallion + .medallion {
   margin-left: -20px;
 }
-.court-layers__art .emblem + .emblem {
-  margin-left: -12px;
+.court-layers__art .avatar + .avatar {
+  margin-left: -14px;
 }
 
 /* ── carving your draconoid ── */
@@ -649,24 +661,6 @@
 .maker-sides__name {
   font-size: 26px;
   line-height: 1.1;
-}
-.maker-looks {
-  --avatar-size: 124px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-.maker-looks button {
-  padding: 8px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-}
-.maker-looks button:hover {
-  background: var(--well);
-}
-.maker-looks [aria-pressed="true"] {
-  box-shadow: 0 0 0 3px var(--gold);
 }
 .maker-roles {
   display: grid;
@@ -1034,8 +1028,8 @@
   .court-member__niche img {
     padding-bottom: 72px;
   }
-  [data-realm="court-of-draconia"] .court-member__turn {
-    margin-bottom: 14px;
+  .court-member__turn {
+    margin-bottom: 10px;
   }
   .plaque__name {
     font-size: 23px;
@@ -1048,6 +1042,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .court-member__turn svg {
+    transition: none;
+  }
   .court-hero__island {
     animation: none;
   }

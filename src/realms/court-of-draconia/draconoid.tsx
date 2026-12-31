@@ -26,7 +26,6 @@ import {
   ELEMENTS,
   FIRST_LOOK,
   FIRST_TIER,
-  LOOKS,
   MAX_NAME,
   ROLES,
   isValidName,
@@ -43,8 +42,6 @@ const COPY = {
     element: "Element",
     letGo: "Let your draconoid go",
     letGoSure: "Sure? Press again",
-    look: "Look",
-    lookName: (look: Look) => `Look ${look}`,
     mirror: "its mirror:",
     name: "Name",
     nameHint: "Up to 30 letters, with spaces, hyphens or apostrophes.",
@@ -72,8 +69,6 @@ const COPY = {
     element: "Élément",
     letGo: "Libérer votre draconoïde",
     letGoSure: "Sûr ? Appuyez encore",
-    look: "Apparence",
-    lookName: (look: Look) => `Apparence ${look}`,
     mirror: "son reflet :",
     name: "Nom",
     nameHint:
@@ -110,6 +105,7 @@ interface Choice {
   element: Element;
   affinity: Affinity;
   role: Role;
+  /** Kept as it was saved: there is one avatar for each element for now. */
   look: Look;
 }
 
@@ -377,24 +373,6 @@ const DraconoidMaker = () => {
           )}
         </Choices>
         <Choices
-          label={t.look}
-          className="maker-looks"
-          options={LOOKS}
-          value={choice.look}
-          onPick={(look) => pick({ look })}
-        >
-          {(look) => (
-            <>
-              <Avatar
-                element={choice.element}
-                affinity={choice.affinity}
-                look={look}
-              />
-              <span className="sr-only">{t.lookName(look)}</span>
-            </>
-          )}
-        </Choices>
-        <Choices
           label={t.role}
           className="maker-roles"
           options={ROLES}
@@ -417,7 +395,7 @@ const DraconoidMaker = () => {
         <Avatar
           element={draconoid.element}
           affinity={draconoid.affinity}
-          look={draconoid.look}
+          tier={draconoid.tier}
         />
         <div>
           <h3 className="display stele__name">{draconoid.name}</h3>

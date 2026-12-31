@@ -16,12 +16,13 @@ import tenebrusHuman from "./art/tenebrus-human.webp";
 import tenebrus from "./art/tenebrus.webp";
 import zarkoHuman from "./art/zarko-human.webp";
 import zarko from "./art/zarko.webp";
+import { Avatar } from "./avatar";
 import { DraconoidCard } from "./draconoid-card";
-import { Emblem, Medallion } from "./emblem";
 import { AFFINITY_INFO, COURT } from "./magic";
 import type { CourtId, CourtMember, Words } from "./magic";
+import { Medallion } from "./medallion";
 import { RoleSign } from "./role-sign";
-import { ELEMENTS, TIERS } from "./rules";
+import { AFFINITIES, ELEMENTS, TIERS } from "./rules";
 import type { Element } from "./rules";
 import { useTurning } from "./turning";
 import { useHall } from "./use-hall";
@@ -42,7 +43,7 @@ const COPY = {
       affinity:
         "Light moves outward (growth, release, radiance), dark inward (depth, density, what is hidden). Every light power has a mirrored dark one.",
       element:
-        "The form your magic takes: jade earth, lapis water, jasper fire or onyx air.",
+        "The form your magic takes: jade earth, lapis water, onyx air or jasper fire.",
       role: "Your basic magic, the same for every element: wayfarer, guardian, artificer, seer, illusionist or summoner.",
       tier: "Your mastery: bronze, silver, gold, then multichrome. Every draconoid starts at bronze.",
     },
@@ -76,7 +77,7 @@ const COPY = {
       affinity:
         "La lumière va vers l’extérieur (croissance, libération, rayonnement), l’ombre vers l’intérieur (profondeur, densité, ce qui est caché). Chaque pouvoir de lumière a son reflet d’ombre.",
       element:
-        "La forme que prend votre magie : terre de jade, eau de lapis, feu de jaspe ou air d’onyx.",
+        "La forme que prend votre magie : terre de jade, eau de lapis, air d’onyx ou feu de jaspe.",
       role: "Votre magie de base, la même pour chaque élément : nomade, sentinelle, alchimiste, oracle, illusionniste ou mage d’invocation.",
       tier: "Votre maîtrise : bronze, argent, or, puis multichrome. Chaque draconoïde commence au bronze.",
     },
@@ -229,21 +230,20 @@ const OF_SEASON = {
   water: { en: "of winter", fr: "de l’hiver" },
 } satisfies Record<Element, Words>;
 
-/** The king first, so he and the queen look at each other. */
-const RULERS = (["dark", "light"] as const).flatMap((affinity) =>
+/** The two rulers, light before dark. */
+const RULERS = AFFINITIES.flatMap((affinity) =>
   COURT.filter((member) => member.wields === affinity).map((member) => ({
     affinity,
     member,
   }))
 );
 
-/** The four advisors, spring to winter. */
-const ADVISORS = (["earth", "fire", "air", "water"] as const).flatMap(
-  (element) =>
-    COURT.filter((member) => member.wields === element).map((member) => ({
-      element,
-      member,
-    }))
+/** The four advisors, in the elements' order. */
+const ADVISORS = ELEMENTS.flatMap((element) =>
+  COURT.filter((member) => member.wields === element).map((member) => ({
+    element,
+    member,
+  }))
 );
 
 /** One of a member's two forms; the one not chosen is hidden. */
@@ -271,6 +271,17 @@ const Form = ({
   );
 };
 
+/** Two arrows turning around a star: one form becoming the other. */
+const TurnSign = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4.2 13.8A8 8 0 0 1 18.3 7.1M18.6 3.2v4.2h-4.2M19.8 10.2A8 8 0 0 1 5.7 16.9M5.4 20.8v-4.2h4.2" />
+    <path
+      className="court-member__star"
+      d="M12 8.2c.5 2.5 1.3 3.3 3.8 3.8-2.5.5-3.3 1.3-3.8 3.8-.5-2.5-1.3-3.3-3.8-3.8 2.5-.5 3.3-1.3 3.8-3.8z"
+    />
+  </svg>
+);
+
 /**
  * A member of the Court: whole in a gold-edged niche, a dragon first and a
  * human at the press of a button, turned through light, then their title, their name, where it
@@ -291,6 +302,7 @@ const Member = ({
   const t = COPY[language];
   const [human, setHuman] = useState(false);
   const { dragonRef, humanRef, lightRef } = useTurning(human);
+  const turn = human ? t.seeDragon(member.name) : t.seeHuman(member.name);
 
   return (
     <article className="court-member">
@@ -304,10 +316,13 @@ const Member = ({
         />
         <button
           type="button"
-          className="btn court-member__turn"
+          className="court-member__turn"
+          aria-label={turn}
+          title={turn}
+          data-turned={human}
           onClick={() => setHuman(!human)}
         >
-          {human ? t.seeDragon(member.name) : t.seeHuman(member.name)}
+          <TurnSign />
         </button>
       </div>
       <div className="court-member__text">
@@ -370,8 +385,14 @@ const Magic = () => {
           </li>
           <li>
             <div className="court-layers__art">
-              <Medallion element="air" affinity="light" />
-              <Medallion element="air" affinity="dark" />
+              {AFFINITIES.map((affinity) => (
+                <Avatar
+                  key={affinity}
+                  element="air"
+                  affinity={affinity}
+                  tier="bronze"
+                />
+              ))}
             </div>
             <h3 className="display">{t.names.affinity}</h3>
             <p>{t.layers.affinity}</p>
@@ -388,12 +409,11 @@ const Magic = () => {
           <li>
             <div className="court-layers__art">
               {TIERS.map((tier) => (
-                <Emblem
+                <Avatar
                   key={tier}
                   element="fire"
                   affinity="light"
                   tier={tier}
-                  size={62}
                 />
               ))}
             </div>
@@ -439,7 +459,7 @@ const Court = () => {
           <h2 id="court-rulers" className="display draconia-title">
             {t.rulersTitle}
           </h2>
-          <div className="court-members">
+          <div className="court-members court-members--rulers">
             {RULERS.map(({ affinity, member }) => (
               <Member
                 key={member.id}

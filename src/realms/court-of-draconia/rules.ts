@@ -3,7 +3,8 @@
  * hold it to. From the Elemental Magic System: a draconoid has a basic
  * magic role, an element, a light or dark affinity, and a tier of mastery.
  */
-export const ELEMENTS = ["earth", "water", "fire", "air"] as const;
+/** In the order they are always listed; only the carved disc has its own. */
+export const ELEMENTS = ["earth", "water", "air", "fire"] as const;
 
 export type Element = (typeof ELEMENTS)[number];
 
@@ -30,7 +31,7 @@ export type Tier = (typeof TIERS)[number];
 
 export const FIRST_TIER: Tier = "bronze";
 
-/** Which of the two avatars its element and affinity have. */
+/** Which of its avatars it wears. Each element has only one for now, so the page offers no choice. */
 export const LOOKS = [1, 2] as const;
 
 export type Look = (typeof LOOKS)[number];
