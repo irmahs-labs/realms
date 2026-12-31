@@ -601,7 +601,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(0.75) brightness(0.72);
+  /* Darker until it is the one chosen */
+  filter: saturate(0.8) brightness(0.5);
   transition:
     filter 0.3s,
     transform 0.4s;

@@ -348,7 +348,7 @@ const DraconoidMaker = () => {
         >
           {(element) => (
             <>
-              <img src={ELEMENT_QUARTERS[element][choice.affinity]} alt="" />
+              <img src={ELEMENT_QUARTERS[element]} alt="" />
               <span>{ELEMENT_INFO[element].name[language]}</span>
             </>
           )}
