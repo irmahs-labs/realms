@@ -1,8 +1,8 @@
 import { useLanguage } from "../../lib/language";
 import { Link } from "../../lib/router";
+import courtArt from "./art/court.webp";
 import { DraconoidCard } from "./draconoid-card";
 import { Members } from "./members";
-import { sceneOfVisit } from "./scenes";
 import { useHall, useSide } from "./use-hall";
 import type { HallState } from "./use-hall";
 
@@ -10,6 +10,7 @@ const COPY = {
   en: {
     advisorsLead:
       "Each advisor watches over a season of Draconia: master of its element, and governor of its region.",
+    art: "Ljósa, Tenebrus and their four advisors, as dragons, gathered around a star of every colour",
     become: "Become a draconoid",
     change: "Change your draconoid",
     hall: "Meet everyone’s draconoids",
@@ -23,6 +24,7 @@ const COPY = {
   fr: {
     advisorsLead:
       "Chaque conseiller veille sur une saison de Draconia : maître de son élément, et gouverneur de sa région.",
+    art: "Ljósa, Tenebrus et leurs quatre conseillers, en dragons, réunis autour d’une étoile de toutes les couleurs",
     become: "Devenir draconoïde",
     change: "Changer votre draconoïde",
     hall: "Rencontrer les draconoïdes de tout le monde",
@@ -61,11 +63,9 @@ const Yours = ({ hall }: { hall: HallState["hall"] }) => {
 
 /** The Court of Draconia's first page: its dragons, and the visitor's draconoid. */
 const Court = () => {
-  const language = useLanguage();
-  const t = COPY[language];
+  const t = COPY[useLanguage()];
   const { hall } = useHall();
   useSide(hall?.mine?.affinity);
-  const scene = sceneOfVisit();
 
   return (
     <main className="court">
@@ -76,16 +76,14 @@ const Court = () => {
             <p className="draconia-lead">{t.lead}</p>
             <Yours hall={hall} />
           </div>
-          {scene ? (
-            <img
-              className="court-hero__scene"
-              src={scene.src}
-              width={1120}
-              height={1120}
-              fetchPriority="high"
-              alt={scene.alt[language]}
-            />
-          ) : null}
+          <img
+            className="court-hero__scene"
+            src={courtArt}
+            width={1125}
+            height={1028}
+            fetchPriority="high"
+            alt={t.art}
+          />
         </div>
       </div>
 

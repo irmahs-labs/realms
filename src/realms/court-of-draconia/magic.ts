@@ -458,7 +458,7 @@ export interface CourtMember {
   home: Words;
   /** The stone they are carved in. */
   stone: Words;
-  /** Who they are close to, and who they clash with, as the Court's scenes show them. */
+  /** Who they are close to, and who they clash with, as Irma painted them. */
   friends: readonly CourtId[];
   rival: CourtId;
   /** Where their name comes from. */
