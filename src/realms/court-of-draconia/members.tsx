@@ -132,57 +132,57 @@ const STATUES = {
 const HUMANS = {
   chunlin: {
     alt: {
-      en: "Chunlin as a woman in flowing green and white robes with plum blossoms and small antlers, a flowering branch and mossy rocks circling her hand",
-      fr: "Chunlin en femme, en robe verte et blanche fleurie de prunier, avec de petits bois, une branche en fleurs et des rochers moussus autour de sa main",
+      en: "Chunlin as a woman with golden antlers and plum blossoms in her dark hair, in flowing green and ivory robes, a jade-hilted sword in one hand and a flowering branch and mossy stones floating above the other",
+      fr: "Chunlin en femme, bois dorés et fleurs de prunier dans ses cheveux sombres, en longue robe verte et ivoire, une épée à la garde de jade dans une main, une branche fleurie et des pierres moussues flottant au-dessus de l’autre",
     },
     height: 1200,
     src: chunlinHuman,
-    width: 784,
+    width: 759,
   },
   ehecatl: {
     alt: {
-      en: "Ehecatl as a man in a feathered headdress and a cloak of autumn feathers, wind and leaves turning above his hand",
-      fr: "Ehecatl en homme, coiffe de plumes et cape aux plumes d’automne, le vent et des feuilles tournant au-dessus de sa main",
+      en: "Ehecatl as a man with golden horns and a tall feathered headdress, in an amber and maroon cloak with a spiral shell on his chest, an obsidian-edged club in one hand and wind and maple leaves turning above the other",
+      fr: "Ehecatl en homme, cornes dorées et haute coiffe de plumes, en cape ambre et bordeaux, une conque en spirale sur la poitrine, une massue bordée d’obsidienne dans une main, le vent et des feuilles d’érable tournant au-dessus de l’autre",
     },
     height: 1200,
     src: ehecatlHuman,
-    width: 792,
+    width: 764,
   },
   himani: {
     alt: {
-      en: "Himani as a woman in a blue and lilac sari with pearls and a lotus crown, water curling around her",
-      fr: "Himani en femme, en sari bleu et lilas orné de perles, avec une couronne de lotus, l’eau s’enroulant autour d’elle",
+      en: "Himani as a woman with blue horns and a lotus crown, in a deep blue and aqua sari with pearls and snowflakes, a golden trident in one hand and water curling around a lotus above the other",
+      fr: "Himani en femme, cornes bleues et couronne de lotus, en sari bleu profond et vert d’eau orné de perles et de flocons, un trident doré dans une main, l’eau s’enroulant autour d’un lotus au-dessus de l’autre",
     },
     height: 1200,
     src: himaniHuman,
-    width: 785,
+    width: 770,
   },
   ljosa: {
     alt: {
-      en: "Ljósa as a fair-haired woman in white, gold and a fur mantle, with a staff and a star of light above her hand",
-      fr: "Ljósa en femme blonde, vêtue de blanc et d’or sous un manteau de fourrure, avec un sceptre et une étoile de lumière au-dessus de sa main",
+      en: "Ljósa as a fair-haired woman with pearly horns, in white and gold with silver scales and a fur mantle, a spear in one hand and a star of light above the other",
+      fr: "Ljósa en femme blonde aux cornes nacrées, vêtue de blanc et d’or, avec des écailles d’argent et un manteau de fourrure, une lance dans une main et une étoile de lumière au-dessus de l’autre",
     },
     height: 1200,
     src: ljosaHuman,
-    width: 791,
+    width: 768,
   },
   tenebrus: {
     alt: {
-      en: "Tenebrus as a man in black Roman armour, a dark cloak and a gold laurel crown, purple smoke rising from his hand",
-      fr: "Tenebrus en homme, en armure romaine noire, cape sombre et couronne de laurier dorée, une fumée violette s’élevant de sa main",
+      en: "Tenebrus as a man with dark curled horns and a gold laurel crown, in black Roman armour and a violet cloak, a sword in one hand and an eclipse floating above the other",
+      fr: "Tenebrus en homme, cornes sombres recourbées et couronne de laurier dorée, en armure romaine noire et cape violette, une épée dans une main et une éclipse flottant au-dessus de l’autre",
     },
     height: 1200,
     src: tenebrusHuman,
-    width: 776,
+    width: 758,
   },
   zarko: {
     alt: {
-      en: "Žarko as a dark-haired man in an embroidered shirt, a red fur-trimmed cloak and a crown of wheat, with fire around him",
-      fr: "Žarko en homme brun, en chemise brodée, cape rouge bordée de fourrure et couronne de blé, entouré de feu",
+      en: "Žarko as a red-haired man with red horns and a crown of wheat, in plated armour and an embroidered red robe, a burning axe in one hand and a flame above the other",
+      fr: "Žarko en homme roux, cornes rouges et couronne de blé, en armure de plaques et robe rouge brodée, une hache en feu dans une main et une flamme au-dessus de l’autre",
     },
     height: 1200,
     src: zarkoHuman,
-    width: 801,
+    width: 784,
   },
 } satisfies Record<CourtId, Picture>;
 
