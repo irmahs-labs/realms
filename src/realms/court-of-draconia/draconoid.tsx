@@ -10,6 +10,7 @@ import { useConfirm } from "../../lib/use-confirm";
 import type { HallEntry } from "./api";
 import { Avatar } from "./avatar";
 import { ELEMENT_QUARTERS, STONE } from "./element-art";
+import { ElementSymbol } from "./element-symbol";
 import { letGoMine, saveMine } from "./hall-api";
 import {
   AFFINITY_INFO,
@@ -373,6 +374,7 @@ const DraconoidMaker = () => {
         >
           {(affinity) => (
             <>
+              <ElementSymbol of={affinity} />
               <span className="display maker-sides__name">
                 {AFFINITY_INFO[affinity].name[language]}
               </span>

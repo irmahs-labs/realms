@@ -29,11 +29,19 @@ const allWords = (): Words[] => [
   ),
   ...COURT.flatMap((c) => [
     c.title,
-    c.being,
+    c.kind,
+    c.home,
+    c.stone,
     c.nameMeaning,
     ...(c.season ? [c.season] : []),
   ]),
 ];
+
+/** Every friendship, or every rivalry, from one member to the other. */
+const bonds = (of: "friends" | "rival") =>
+  COURT.flatMap((member) =>
+    [member[of]].flat().map((other) => [member.id, other].join(" "))
+  );
 
 describe("the Elemental Magic System", () => {
   it("says everything in every language", () => {
@@ -74,6 +82,16 @@ describe("the Elemental Magic System", () => {
     expect(COURT.map((member) => member.wields).toSorted()).toEqual(
       [...ELEMENTS, ...AFFINITIES].toSorted()
     );
+  });
+
+  it("has every friendship and rivalry of the Court go both ways", () => {
+    for (const of of ["friends", "rival"] as const) {
+      const turned = bonds(of).map((bond) =>
+        bond.split(" ").toReversed().join(" ")
+      );
+
+      expect(turned.toSorted()).toEqual(bonds(of).toSorted());
+    }
   });
 
   it("names an element as its affinity bends it, in each language", () => {

@@ -3,8 +3,8 @@ import { useState } from "react";
 import { useEdgeMask } from "../../lib/edge-mask";
 import { useLanguage } from "../../lib/language";
 import { Clash } from "./clash";
+import { ElementSymbol } from "./element-symbol";
 import { ULTIMATES, bentElement } from "./magic";
-import { Medallion } from "./medallion";
 import { ELEMENTS } from "./rules";
 import type { Element } from "./rules";
 import { useHall } from "./use-hall";
@@ -95,7 +95,7 @@ const Ultimates = () => {
                 </th>
                 {ELEMENTS.map((dark) => (
                   <th key={dark} scope="col">
-                    <Medallion element={dark} affinity="dark" />
+                    <ElementSymbol of={dark} />
                     {bentElement(dark, "dark", language)}
                   </th>
                 ))}
@@ -105,7 +105,7 @@ const Ultimates = () => {
               {ELEMENTS.map((light) => (
                 <tr key={light}>
                   <th scope="row">
-                    <Medallion element={light} />
+                    <ElementSymbol of={light} />
                     {bentElement(light, "light", language)}
                   </th>
                   {ELEMENTS.map((dark) => {

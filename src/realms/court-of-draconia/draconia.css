@@ -219,15 +219,12 @@
   width: 100%;
   height: 100%;
 }
-.medallion {
+.symbol {
   flex: none;
-  width: var(--medallion-size, 64px);
+  width: var(--symbol-size, 72px);
+  height: auto;
   aspect-ratio: 1;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow:
-    0 0 0 2px var(--gold),
-    2px 4px 8px var(--cut);
+  filter: drop-shadow(1px 3px 3px var(--cut));
 }
 .role-sign {
   flex: none;
@@ -287,28 +284,137 @@
 .court-section > .draconia-wrap > * {
   max-width: 100%;
 }
-/* The next part of the same story, so closer to the one above */
-.court-section--next {
-  padding-top: 0;
-}
-/* The Court, two by two, each statue whole in its niche */
+/* The Court, one member at a time, chosen by their symbol */
 .court-members {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 48px 28px;
+  gap: 22px;
   width: 100%;
 }
-.court-member {
+.court-picker {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.court-picker button {
+  --symbol-size: 64px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  box-shadow: var(--lifted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.court-picker button[aria-pressed="true"] {
+  background: var(--well);
+  box-shadow:
+    var(--sunk),
+    inset 0 0 0 2px var(--gold);
+}
+.court-member {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--ground) var(--tile) 0 0 / 640px;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+/* Their homeland, melting into the stone under it */
+.court-member__home {
+  --melt: linear-gradient(
+    oklch(0% 0 0) 56%,
+    oklch(0% 0 0 / 0.28) 76%,
+    transparent 97%
+  );
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 3;
+  object-fit: cover;
+  object-position: 50% 8%;
+  mask-image: var(--melt);
+}
+.court-member__over {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  align-items: end;
+  gap: 40px;
+  margin-top: -21%;
+  padding: 0 36px 34px;
+}
+.court-member__told {
+  display: grid;
   gap: 18px;
+}
+.court-member__title {
+  display: grid;
+  gap: 4px;
+  text-shadow:
+    0 0 14px var(--ground),
+    0 0 4px var(--ground);
+}
+.court-member__title p {
+  margin: 0;
+  font-weight: 500;
+}
+.court-member__title h3 {
+  margin: 0;
+  font-size: clamp(40px, 5vw, 68px);
+  line-height: 1.05;
+}
+.court-facts {
+  margin: 0;
+  columns: 2;
+  column-gap: 40px;
+}
+.court-facts > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 11px;
+  border-top: 1px solid var(--outline-soft);
+  break-inside: avoid;
+}
+.court-facts dt {
+  color: var(--gold-text);
+  font-weight: 500;
+}
+.court-facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+}
+.court-bond {
+  --symbol-size: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .court-bond:hover {
+    text-decoration: underline;
+  }
 }
 .court-member__niche {
   position: relative;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  aspect-ratio: 1;
+  aspect-ratio: 0.84;
   padding: 7% 6% 0;
   border-radius: 50% 50% 8px 8px / 20% 20% 8px 8px;
 }
@@ -346,17 +452,18 @@
   --light-rim: oklch(58% 0.17 262);
 }
 /* Behind each, a slab with gold in its cracks: one stone for the rulers,
-   another for the advisors, black by day and ivory by night. Neighbours
-   are mirrored, so no two niches look the same */
-.court-member {
+   another for the advisors, black by day and ivory by night */
+.court-member__niche {
   --slab-black: url("./art/niche-black-advisors.webp");
   --slab-ivory: url("./art/niche-ivory-advisors.webp");
 }
-.court-member:nth-child(n + 3) {
+.court-member__niche--air,
+.court-member__niche--fire {
   --slab-black: url("./art/niche-black-advisors-2.webp");
   --slab-ivory: url("./art/niche-ivory-advisors-2.webp");
 }
-.court-members--rulers .court-member {
+.court-member__niche--dark,
+.court-member__niche--light {
   --slab-black: url("./art/niche-black-rulers.webp");
   --slab-ivory: url("./art/niche-ivory-rulers.webp");
 }
@@ -381,7 +488,9 @@
     radial-gradient(circle at 50% 48%, var(--glow), transparent 62%),
     var(--slab-ivory) 50% 50% / cover;
 }
-.court-member:nth-child(even) .court-member__niche::before {
+.court-member__niche--dark::before,
+.court-member__niche--water::before,
+.court-member__niche--fire::before {
   scale: -1 1;
 }
 .court-member__niche::after {
@@ -461,16 +570,6 @@
   filter: drop-shadow(0 0 1px oklch(34.8% 0.035 58 / 0.7))
     drop-shadow(8px 12px 10px oklch(34.8% 0.035 58 / 0.38));
 }
-.court-member__text {
-  display: grid;
-  gap: 8px;
-  align-content: start;
-}
-.court-member__name {
-  margin: 0;
-  font-size: clamp(32px, 3.6vw, 48px);
-  line-height: 1.05;
-}
 .court-yours .plaque {
   width: min(100%, 340px);
 }
@@ -498,8 +597,8 @@
   gap: 4px;
   height: 84px;
 }
-.court-layers__art .medallion + .medallion {
-  margin-left: -20px;
+.court-layers__art .symbol + .symbol {
+  margin-left: -14px;
 }
 .court-layers__art .avatar + .avatar {
   margin-left: -14px;
@@ -659,6 +758,9 @@
 .maker-sides [aria-pressed="true"] {
   box-shadow: inset 0 0 0 3px var(--gold);
 }
+.maker-sides .symbol {
+  --symbol-size: 64px;
+}
 .maker-sides__name {
   font-size: 26px;
   line-height: 1.1;
@@ -793,7 +895,7 @@
   gap: 10px;
 }
 .hall-filter button {
-  --medallion-size: 34px;
+  --symbol-size: 38px;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -943,12 +1045,12 @@
   margin-bottom: 18px;
 }
 .ultimates th {
-  --medallion-size: 56px;
+  --symbol-size: 68px;
   padding: 4px;
   font: 500 16px/1.25 var(--body);
   text-align: center;
 }
-.ultimates th .medallion {
+.ultimates th .symbol {
   display: block;
   margin: 0 auto 8px;
 }
@@ -997,6 +1099,15 @@
 }
 
 @media (max-width: 900px) {
+  .court-member__over {
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+    gap: 24px;
+    margin-top: -16%;
+    padding: 0 20px 24px;
+  }
+  .court-facts {
+    columns: 1;
+  }
   .court-hero__row {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
@@ -1019,7 +1130,26 @@
   }
 }
 @media (max-width: 640px) {
-  .court-members,
+  .court-picker {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .court-member__home {
+    --melt: linear-gradient(oklch(0% 0 0) 66%, transparent);
+    aspect-ratio: 3 / 2;
+  }
+  .court-member__over {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: -34px;
+    padding: 0 16px 20px;
+  }
+  /* The name first, then the statue */
+  .court-member__niche {
+    order: 1;
+    aspect-ratio: 1;
+  }
+  .court-bond {
+    min-height: 40px;
+  }
   .court-layers,
   .clash {
     grid-template-columns: minmax(0, 1fr);

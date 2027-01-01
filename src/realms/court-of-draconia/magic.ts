@@ -452,8 +452,15 @@ export interface CourtMember {
   season: Words | null;
   /** The element they wield; the queen and king wield light and dark themselves. */
   wields: Element | Affinity;
-  /** What kind of dragon they are and where from: it follows their name. */
-  being: Words;
+  /** What kind of dragon they are. */
+  kind: Words;
+  /** Where that kind of dragon comes from. */
+  home: Words;
+  /** The stone they are carved in. */
+  stone: Words;
+  /** Who they are close to, and who they clash with, as the Court's scenes show them. */
+  friends: readonly CourtId[];
+  rival: CourtId;
   /** Where their name comes from. */
   nameMeaning: Words;
 }
@@ -465,11 +472,12 @@ export interface CourtMember {
  */
 export const COURT: readonly CourtMember[] = [
   {
-    being: w(
-      "is a faerie dragon, a fae from Northern Europe.",
-      "est un dragon féerique, une fée d’Europe du Nord."
-    ),
+    friends: ["tenebrus"],
+    home: w("Northern Europe", "Europe du Nord"),
     id: "ljosa",
+    kind: w("Fae dragon", "Dragon féerique"),
+    rival: "tenebrus",
+    stone: w("Ivory limestone", "Calcaire ivoire"),
     name: "Ljósa",
     nameMeaning: w(
       "From Old Norse ljós, light, the same root as the light elves (Ljósálfar).",
@@ -480,26 +488,28 @@ export const COURT: readonly CourtMember[] = [
     wields: "light",
   },
   {
-    being: w(
-      "is a dragon, a Draco from Western Europe.",
-      "est un dragon, un Draco d’Europe de l’Ouest."
-    ),
+    friends: ["ljosa"],
+    home: w("Western Europe", "Europe de l’Ouest"),
     id: "tenebrus",
+    kind: w("Draco", "Draco"),
+    rival: "ljosa",
+    stone: w("Black volcanic stone", "Pierre volcanique noire"),
     name: "Tenebrus",
     nameMeaning: w(
       "From Latin tenebrae, darkness, the same root as “tenebrous”.",
-      "Du latin tenebrae, l’obscurité, la même racine que « ténébreux »."
+      "Du latin tenebrae, l’obscurité, la même racine que « ténébreux »."
     ),
     season: null,
     title: w("King", "Roi"),
     wields: "dark",
   },
   {
-    being: w(
-      "is a drake, a Qilin from East Asia.",
-      "est un drake, un Qilin d’Asie de l’Est."
-    ),
+    friends: ["himani", "zarko"],
+    home: w("East Asia", "Asie de l’Est"),
     id: "chunlin",
+    kind: w("Qilin", "Qilin"),
+    rival: "ehecatl",
+    stone: w("Dark jade", "Jade sombre"),
     name: "Chunlin",
     nameMeaning: w(
       "From Chinese chun, spring, and lin, as in Qilin.",
@@ -510,11 +520,12 @@ export const COURT: readonly CourtMember[] = [
     wields: "earth",
   },
   {
-    being: w(
-      "is a wyvern, a Zilant from Eastern Europe.",
-      "est une vouivre, un Zilant d’Europe de l’Est."
-    ),
+    friends: ["chunlin", "ehecatl"],
+    home: w("Eastern Europe", "Europe de l’Est"),
     id: "zarko",
+    kind: w("Zilant, a wyvern", "Zilant, une vouivre"),
+    rival: "himani",
+    stone: w("Red jasper", "Jaspe rouge"),
     name: "Žarko",
     nameMeaning: w(
       "From South Slavic žar, embers, the same root as the Firebird (Zhar-ptitsa).",
@@ -525,11 +536,12 @@ export const COURT: readonly CourtMember[] = [
     wields: "fire",
   },
   {
-    being: w(
-      "is an amphiptere, a Quetzalcoatl from Mesoamerica.",
-      "est un amphiptère, un Quetzalcoatl de Mésoamérique."
-    ),
+    friends: ["himani", "zarko"],
+    home: w("Mesoamerica", "Mésoamérique"),
     id: "ehecatl",
+    kind: w("Quetzalcoatl, an amphiptere", "Quetzalcoatl, un amphiptère"),
+    rival: "chunlin",
+    stone: w("Honey onyx", "Onyx miel"),
     name: "Ehecatl",
     nameMeaning: w(
       "From Nahuatl ehecatl, wind, the name of the Aztec god of wind.",
@@ -540,11 +552,12 @@ export const COURT: readonly CourtMember[] = [
     wields: "air",
   },
   {
-    being: w(
-      "is a sea serpent, a Naga from South and Southeast Asia.",
-      "est un serpent de mer, un Naga d’Asie du Sud et du Sud-Est."
-    ),
+    friends: ["chunlin", "ehecatl"],
+    home: w("South and Southeast Asia", "Asie du Sud et du Sud-Est"),
     id: "himani",
+    kind: w("Naga, a sea serpent", "Naga, un serpent de mer"),
+    rival: "zarko",
+    stone: w("Lapis lazuli", "Lapis-lazuli"),
     name: "Himani",
     nameMeaning: w(
       "From Sanskrit hima, snow, the same root as the Himalayas.",

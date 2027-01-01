@@ -9,9 +9,9 @@ import { useConfirm } from "../../lib/use-confirm";
 import type { HallEntry } from "./api";
 import { Clash } from "./clash";
 import { DraconoidCard } from "./draconoid-card";
+import { ElementSymbol } from "./element-symbol";
 import { takeDown } from "./hall-api";
 import { AFFINITY_INFO, ELEMENT_INFO, bentElement } from "./magic";
-import { Medallion } from "./medallion";
 import { AFFINITIES, ELEMENTS, duoOf } from "./rules";
 import type { Affinity, Element } from "./rules";
 import { useHall, useSide } from "./use-hall";
@@ -135,13 +135,19 @@ const DuoResult = ({
   );
 };
 
-/** Each element's carving, small, for its filter. */
-const ELEMENT_COINS = {
-  air: <Medallion element="air" />,
-  earth: <Medallion element="earth" />,
-  fire: <Medallion element="fire" />,
-  water: <Medallion element="water" />,
+/** Each element's symbol, for its filter. */
+const ELEMENT_SYMBOLS = {
+  air: <ElementSymbol of="air" />,
+  earth: <ElementSymbol of="earth" />,
+  fire: <ElementSymbol of="fire" />,
+  water: <ElementSymbol of="water" />,
 } satisfies Record<Element, ReactNode>;
+
+/** Light's and dark's, for theirs. */
+const AFFINITY_SYMBOLS = {
+  dark: <ElementSymbol of="dark" />,
+  light: <ElementSymbol of="light" />,
+} satisfies Record<Affinity, ReactNode>;
 
 /** Everyone's draconoids, and what yours unleashes with each. */
 const Hall = () => {
@@ -290,7 +296,7 @@ const Hall = () => {
             options={ELEMENTS}
             value={element}
             nameOf={(option) => ELEMENT_INFO[option].name[language]}
-            art={ELEMENT_COINS}
+            art={ELEMENT_SYMBOLS}
             onPick={setElement}
           />
           <FilterPicker
@@ -299,6 +305,7 @@ const Hall = () => {
             options={AFFINITIES}
             value={affinity}
             nameOf={(option) => AFFINITY_INFO[option].name[language]}
+            art={AFFINITY_SYMBOLS}
             onPick={setAffinity}
           />
         </div>
