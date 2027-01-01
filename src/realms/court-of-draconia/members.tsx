@@ -74,55 +74,55 @@ interface Picture {
 const STATUES = {
   chunlin: {
     alt: {
-      en: "A green jade Qilin with an ivory mane lifts a hoof towards an orb wrapped in plum blossoms",
-      fr: "Un Qilin de jade vert à la crinière d’ivoire lève un sabot vers un orbe entouré de fleurs de prunier",
+      en: "A green jade Qilin with an ivory mane, golden antlers and plum blossoms lifts a hoof towards a jade orb wrapped in a flowering branch",
+      fr: "Un Qilin de jade vert à la crinière d’ivoire, aux bois dorés et aux fleurs de prunier, lève un sabot vers un orbe de jade entouré d’une branche fleurie",
     },
-    height: 791,
+    height: 829,
     src: chunlin,
     width: 1200,
   },
   ehecatl: {
     alt: {
-      en: "A honey onyx feathered serpent spreads its wings beside an orb of wind and autumn leaves",
-      fr: "Un serpent à plumes d’onyx miel déploie ses ailes près d’un orbe de vent et de feuilles d’automne",
+      en: "A feathered serpent of honey onyx, ivory and black, crowned with golden leaves, spreads its wings beside an orb of wind and maple leaves",
+      fr: "Un serpent à plumes d’onyx miel, d’ivoire et de noir, couronné de feuilles d’or, déploie ses ailes près d’un orbe de vent et de feuilles d’érable",
     },
-    height: 1202,
+    height: 803,
     src: ehecatl,
     width: 1200,
   },
   himani: {
     alt: {
-      en: "A lapis blue sea serpent with a fin-like hood and a pearl crown coils around a whirling wave",
-      fr: "Un serpent de mer bleu lapis, à la coiffe en nageoire et à la couronne de perles, s’enroule autour d’une vague",
+      en: "A lapis blue sea serpent with ivory fins, lotuses and a pearl crown coils beside a lapis orb in a breaking wave",
+      fr: "Un serpent de mer bleu lapis, aux nageoires d’ivoire, orné de lotus et d’une couronne de perles, s’enroule près d’un orbe de lapis pris dans une vague",
     },
-    height: 1204,
+    height: 831,
     src: himani,
     width: 1199,
   },
   ljosa: {
     alt: {
-      en: "An ivory faerie dragon with gold-veined wings raises a golden star",
-      fr: "Un dragon féerique d’ivoire aux ailes veinées d’or lève une étoile dorée",
+      en: "An ivory faerie dragon with gold-veined butterfly wings and a golden crown lifts a paw towards an orb topped with a golden star",
+      fr: "Un dragon féerique d’ivoire, aux ailes de papillon veinées d’or et à la couronne dorée, lève une patte vers un orbe surmonté d’une étoile dorée",
     },
-    height: 741,
+    height: 781,
     src: ljosa,
     width: 1200,
   },
   tenebrus: {
     alt: {
-      en: "A black stone dragon with curled horns and a gold leaf crown raises a dark orb",
-      fr: "Un dragon de pierre noire aux cornes enroulées et à la couronne de feuilles d’or lève un orbe sombre",
+      en: "A black stone dragon with curled ivory horns and a golden crown sits with a claw raised towards a dark orb wreathed in smoke",
+      fr: "Un dragon de pierre noire, aux cornes d’ivoire enroulées et à la couronne dorée, est assis, une griffe levée vers un orbe sombre entouré de fumée",
     },
-    height: 1199,
+    height: 793,
     src: tenebrus,
     width: 1200,
   },
   zarko: {
     alt: {
-      en: "A red jasper wyvern in flight breathes a stream of fire",
-      fr: "Une vouivre de jaspe rouge en plein vol crache un jet de feu",
+      en: "A red jasper wyvern with black and ivory scales and a crown of wheat breathes fire around a jasper orb",
+      fr: "Une vouivre de jaspe rouge, aux écailles noires et ivoire et à la couronne de blé, crache du feu autour d’un orbe de jaspe",
     },
-    height: 786,
+    height: 795,
     src: zarko,
     width: 1200,
   },
