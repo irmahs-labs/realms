@@ -92,19 +92,19 @@ const STATUES = {
   },
   himani: {
     alt: {
-      en: "A lapis blue sea serpent with ivory fins, lotuses and a pearl crown coils beside a lapis orb in a breaking wave",
-      fr: "Un serpent de mer bleu lapis, aux nageoires d’ivoire, orné de lotus et d’une couronne de perles, s’enroule près d’un orbe de lapis pris dans une vague",
+      en: "A lapis blue sea serpent with a wave-shaped hood, strings of pearls and a lotus crown, coiled, with a lapis orb in a wave at the tip of her tail",
+      fr: "Un serpent de mer bleu lapis, à la coiffe en forme de vague, orné de rangs de perles et d’une couronne de lotus, enroulé sur lui-même, un orbe de lapis dans une vague au bout de la queue",
     },
-    height: 831,
+    height: 808,
     src: himani,
     width: 1199,
   },
   ljosa: {
     alt: {
-      en: "An ivory faerie dragon with gold-veined butterfly wings and a golden crown lifts a paw towards an orb topped with a golden star",
-      fr: "Un dragon féerique d’ivoire, aux ailes de papillon veinées d’or et à la couronne dorée, lève une patte vers un orbe surmonté d’une étoile dorée",
+      en: "An ivory faerie dragon with black-tipped butterfly wings, golden antennae and a golden crown lifts a paw towards an open orb with a golden star inside",
+      fr: "Un dragon féerique d’ivoire, aux ailes de papillon bordées de noir, aux antennes et à la couronne dorées, lève une patte vers un orbe ouvert où brille une étoile dorée",
     },
-    height: 781,
+    height: 746,
     src: ljosa,
     width: 1200,
   },
