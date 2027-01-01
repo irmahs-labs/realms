@@ -67,21 +67,50 @@ const NAME = /^\p{L}[\p{L}\p{M}' ’-]*$/u;
 export const isValidName = (name: string): boolean =>
   name.length > 0 && name.length <= MAX_NAME && NAME.test(name);
 
+/** What a duo ultimate looks at in a draconoid. */
+export type Being = Pick<Draconoid, "affinity" | "element">;
+
+/** Two lights are too much of something, two darks not enough, one of each in balance. */
+export type DuoKind = "deficit" | "equilibrium" | "excess";
+
+/** Two elements of one affinity, in the order of ELEMENTS. */
+export type SamePair =
+  | "air-air"
+  | "air-fire"
+  | "earth-air"
+  | "earth-earth"
+  | "earth-fire"
+  | "earth-water"
+  | "fire-fire"
+  | "water-air"
+  | "water-fire"
+  | "water-water";
+
+export type Duo =
+  | { kind: "equilibrium"; light: Element; dark: Element }
+  | { kind: "deficit" | "excess"; pair: SamePair };
+
 /**
- * The element row and column of the duo ultimate two draconoids unleash
- * together: the light one's element, then the dark one's. Order matters, so
+ * Which duo ultimate two draconoids unleash together, whoever asks. One of
+ * each affinity: it goes by the light one's element, then the dark one's, so
  * light fire with dark earth is not dark fire with light earth. Two of the
- * same affinity unleash nothing.
+ * same affinity: by their two elements, in no order.
  */
-export const duoOf = (
-  one: Pick<Draconoid, "affinity" | "element">,
-  other: Pick<Draconoid, "affinity" | "element">
-): { light: Element; dark: Element } | null => {
-  if (one.affinity === other.affinity) {
-    return null;
+export const duoOf = (one: Being, other: Being): Duo => {
+  if (one.affinity !== other.affinity) {
+    const [light, dark] =
+      one.affinity === "light" ? [one, other] : [other, one];
+
+    return { dark: dark.element, kind: "equilibrium", light: light.element };
   }
 
-  return one.affinity === "light"
-    ? { dark: other.element, light: one.element }
-    : { dark: one.element, light: other.element };
+  const [first, second] = [one.element, other.element].toSorted(
+    (a, b) => ELEMENTS.indexOf(a) - ELEMENTS.indexOf(b)
+  );
+
+  return {
+    // SAFETY: sorted by ELEMENTS, two elements make one of SamePair's ten.
+    pair: `${first}-${second}` as SamePair,
+    kind: one.affinity === "light" ? "excess" : "deficit",
+  };
 };

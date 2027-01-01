@@ -963,7 +963,7 @@
   height: 100%;
   object-fit: cover;
 }
-.clash__dark {
+.clash__right {
   clip-path: polygon(
     56% 0,
     50% 16%,
@@ -992,76 +992,195 @@
   line-height: 1;
   overflow-wrap: anywhere;
 }
-.ultimates-scroll {
-  /* Holds what is only read out, so it can't widen the page */
+/* The ultimates page: yours in the middle of a stone, half light, half dark */
+.duo {
+  grid-template:
+    "head stone" auto
+    "told stone" 1fr / minmax(0, 1fr) minmax(0, 480px);
+  gap: 30px 56px;
+  align-items: start;
+}
+.duo__head {
+  grid-area: head;
+}
+.duo__told {
+  grid-area: told;
+  display: grid;
+  gap: 10px;
+  padding-top: 24px;
+  border-top: 1px solid var(--gold);
+}
+.duo__name {
+  margin: 0;
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.duo__pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+}
+.duo-coin {
+  --symbol-size: 37px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--gold);
+}
+.duo-stone {
+  --reach: 37cqi;
+  --line: oklch(71.4% 0.116 79.7);
+  --symbol-size: 42px;
+  container-type: inline-size;
+  grid-area: stone;
   position: relative;
-  overflow-x: auto;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--line),
+    6px 10px 22px var(--cut);
 }
-.ultimates {
-  width: 100%;
-  min-width: 600px;
-  border-spacing: 8px;
-  table-layout: fixed;
+.duo-stone__dark {
+  position: absolute;
+  inset: 0 0 0 50%;
+  border-left: 2px solid var(--line);
 }
-.ultimates__caption {
-  max-width: 80ch;
-  color: var(--text-muted);
-}
-.draconia-page .ultimates__caption {
-  margin-bottom: 18px;
-}
-.ultimates th {
-  --symbol-size: 68px;
-  padding: 4px;
-  font: 500 16px/1.25 var(--body);
-  text-align: center;
-}
-.ultimates th .symbol {
-  display: block;
-  margin: 0 auto 8px;
-}
-.ultimates thead th {
-  vertical-align: bottom;
-}
-.ultimates .ultimates__corner {
-  color: var(--text-muted);
-  font-size: 15px;
-}
-.ultimates__cell {
-  height: 1px;
-  padding: 0;
-}
-.ultimates__pick {
-  width: 100%;
-  height: 100%;
-  min-height: 100px;
-  padding: 8px;
+.duo-stone button {
+  position: absolute;
+  display: grid;
+  justify-items: center;
   border: 0;
-  border-radius: 6px;
-  background: var(--well);
-  box-shadow: var(--sunk);
-  font: 400 20px/1.15 var(--display);
+  background: none;
+  color: inherit;
+  line-height: 1.12;
+  text-align: center;
+  cursor: pointer;
+  translate: -50% -50%;
 }
-.ultimates__pick:hover {
+.duo-stone .duo-stone__yours {
+  --symbol-size: 55px;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  padding: 0;
+  border-radius: 50%;
+}
+.duo-stone__yours .duo-coin {
+  width: 72px;
+  box-shadow: 0 0 0 3px var(--line);
+}
+.duo-stone__label {
+  position: absolute;
+  top: 100%;
+  margin-top: 3px;
+  padding: 1px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  color: oklch(20.1% 0.01 52.9);
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.duo-stone .duo-stone__spot {
+  top: calc(50% + var(--reach) * sin(var(--at)));
+  left: calc(50% + var(--reach) * cos(var(--at)));
+  width: 24%;
+  padding: 4px 1px;
+  border-radius: 9px;
+}
+.duo-stone .duo-stone__spot--dark {
+  color: oklch(93.9% 0.017 67.6);
+}
+/* The chosen one: a round halo behind its gem, its name in gold */
+.duo-stone__spot::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(4px + var(--symbol-size) / 2);
+  left: 50%;
+  width: calc(var(--symbol-size) * 1.45);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    oklch(86.5% 0.108 88.2 / 0.75),
+    oklch(80.1% 0.112 82.1 / 0.28) 68%
+  );
   box-shadow:
-    var(--sunk),
-    inset 0 0 0 2px var(--gold);
+    0 0 0 2px var(--line),
+    0 0 10px 1px oklch(80.1% 0.112 82.1 / 0.5);
+  opacity: 0;
+  translate: -50% -50%;
+  scale: 0.7;
+  transition:
+    opacity 0.25s,
+    scale 0.25s;
 }
-.ultimates__cell--same .ultimates__pick {
-  background: var(--accent);
-  color: var(--on-accent);
+/* The line from yours, stopping short of the name */
+.duo-stone__spot::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: var(--reach);
+  height: 5px;
+  margin-top: -2.5px;
+  background: linear-gradient(90deg, transparent 14cqi, var(--line) 14cqi);
+  opacity: 0.7;
+  pointer-events: none;
+  rotate: calc(var(--at) + 180deg);
+  scale: 1 0.24;
+  transform-origin: 0 50%;
+  transition:
+    opacity 0.25s,
+    scale 0.25s;
 }
-.ultimates__cell--mine .ultimates__pick {
-  box-shadow:
-    var(--sunk),
-    inset 0 0 0 3px var(--gold);
+.duo-stone--choosing .duo-stone__spot::after {
+  display: none;
 }
-.ultimates__cell .ultimates__pick[aria-pressed="true"] {
-  background: var(--strong);
-  color: var(--on-strong);
-  box-shadow:
-    inset 0 0 0 2px var(--gold),
-    3px 5px 12px var(--cut);
+@media (hover: hover) {
+  .duo-stone .duo-stone__yours:hover {
+    box-shadow: 0 0 0 7px oklch(71.4% 0.116 79.7 / 0.35);
+  }
+  .duo-stone__spot:hover::before {
+    opacity: 0.55;
+    scale: 0.9;
+  }
+  .duo-stone__spot:hover::after {
+    opacity: 1;
+    scale: 1 0.8;
+  }
+}
+.duo-stone__spot:focus-visible::after {
+  opacity: 1;
+  scale: 1 0.8;
+}
+.duo-stone__spot[aria-pressed="true"]::before,
+.duo-stone__spot[aria-pressed="true"]::after {
+  opacity: 1;
+  scale: 1;
+}
+.duo-stone__name {
+  margin-top: 13px;
+  font: 400 16px/1.08 var(--display);
+  letter-spacing: -0.01em;
+}
+.duo-stone__spot[aria-pressed="true"] .duo-stone__name {
+  color: oklch(43% 0.085 80.5);
+  font-weight: 600;
+}
+.duo-stone__spot--dark[aria-pressed="true"] .duo-stone__name {
+  color: oklch(86.5% 0.108 88.2);
+}
+.duo-stone__with {
+  font-size: 12.5px;
+  opacity: 0.85;
 }
 
 @media (max-width: 900px) {
@@ -1083,6 +1202,14 @@
     width: min(100%, 520px);
     max-height: 52dvh;
     margin-inline: auto;
+  }
+  .duo {
+    grid-template: "head" "stone" "told" / minmax(0, 1fr);
+    gap: 22px;
+  }
+  .duo-stone {
+    width: min(100%, 440px);
+    justify-self: center;
   }
   .maker {
     grid-template-columns: minmax(0, 1fr);
@@ -1115,6 +1242,32 @@
   }
   .clash {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .duo-stone {
+    --reach: 35cqi;
+    --symbol-size: 32px;
+    width: min(100%, 330px);
+  }
+  .duo-stone .duo-stone__yours {
+    --symbol-size: 38px;
+  }
+  .duo-stone__yours .duo-coin {
+    width: 50px;
+  }
+  .duo-stone__label {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .duo-stone .duo-stone__spot {
+    width: 26%;
+  }
+  .duo-stone__name {
+    margin-top: 11px;
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+  .duo-stone__with {
+    display: none;
   }
   .maker-roles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1156,7 +1309,9 @@
   .court-hero__scene {
     animation: none;
   }
-  .maker-disc img {
+  .maker-disc img,
+  .duo-stone__spot::before,
+  .duo-stone__spot::after {
     transition: none;
   }
 }

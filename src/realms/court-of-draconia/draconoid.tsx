@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import type { ReactNode } from "react";
 
 import { signInUrl } from "../../lib/account";
@@ -19,8 +19,8 @@ import {
   ROLE_INFO,
   TIER_INFO,
   TIER_REACH,
-  ULTIMATES,
   bentElement,
+  ultimateOf,
 } from "./magic";
 import { RoleSign } from "./role-sign";
 import {
@@ -197,24 +197,28 @@ const Powers = ({ draconoid }: { draconoid: Draconoid }) => {
       </p>
 
       <h3 className="display maker-powers__title">{t.ultimates}</h3>
-      <p>{t.ultimatesLead(AFFINITY_INFO[them].of[language])}</p>
-      <ul className="maker-powers__list">
-        {ELEMENTS.map((partner) => {
-          const ultimate =
-            affinity === "light"
-              ? ULTIMATES[element][partner]
-              : ULTIMATES[partner][element];
-
-          return (
-            <li key={partner}>
-              <strong>{ultimate.name[language]}</strong>{" "}
-              <span className="maker-powers__mirror">
-                ({bentElement(partner, them, language)})
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      {AFFINITIES.map((partner) => (
+        <Fragment key={partner}>
+          <p>{t.ultimatesLead(AFFINITY_INFO[partner].of[language])}</p>
+          <ul className="maker-powers__list">
+            {ELEMENTS.map((theirs) => (
+              <li key={theirs}>
+                <strong>
+                  {
+                    ultimateOf(draconoid, {
+                      affinity: partner,
+                      element: theirs,
+                    }).name[language]
+                  }
+                </strong>{" "}
+                <span className="maker-powers__mirror">
+                  ({bentElement(theirs, partner, language)})
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      ))}
     </div>
   );
 };

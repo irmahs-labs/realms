@@ -4,14 +4,29 @@ import { LANGUAGES } from "../../lib/language";
 import {
   AFFINITY_INFO,
   COURT,
+  DUO_KIND_INFO,
   ELEMENT_INFO,
   POWERS,
   ROLE_INFO,
-  ULTIMATES,
   bentElement,
+  ultimateOf,
 } from "./magic";
 import type { Words } from "./magic";
 import { AFFINITIES, ELEMENTS, ROLES } from "./rules";
+import type { Being, Element } from "./rules";
+
+/** The eight a draconoid can be: each element, light and dark. */
+const BEINGS = AFFINITIES.flatMap((affinity) =>
+  ELEMENTS.map((element) => ({ affinity, element }))
+);
+
+/** What every draconoid unleashes with every other. */
+const everyUltimate = () =>
+  BEINGS.flatMap((one) => BEINGS.map((other) => ultimateOf(one, other)));
+
+const light = (element: Element) => ({ affinity: "light", element }) as const;
+const dark = (element: Element) => ({ affinity: "dark", element }) as const;
+const nameOf = (one: Being, other: Being) => ultimateOf(one, other).name.en;
 
 /** Every line, from every table, to check none is missing a language. */
 const allWords = (): Words[] => [
@@ -21,12 +36,8 @@ const allWords = (): Words[] => [
     pairs.flatMap((p) => [p.light, p.dark, p.mirror])
   ),
   ...Object.values(ROLE_INFO).flatMap((r) => [r.name, r.focus, ...r.skills]),
-  ...ELEMENTS.flatMap((light) =>
-    ELEMENTS.flatMap((dark) => [
-      ULTIMATES[light][dark].name,
-      ULTIMATES[light][dark].effect,
-    ])
-  ),
+  ...Object.values(DUO_KIND_INFO).flatMap((k) => [k.name, k.about]),
+  ...everyUltimate().flatMap((ultimate) => [ultimate.name, ultimate.effect]),
   ...COURT.flatMap((c) => [
     c.title,
     c.kind,
@@ -62,14 +73,27 @@ describe("the Elemental Magic System", () => {
     expect(new Set(names).size).toBe(24);
   });
 
-  it("has sixteen different ultimates, one for each light and dark element", () => {
-    const names = ELEMENTS.flatMap((light) =>
-      ELEMENTS.map((dark) => ULTIMATES[light][dark].name.en)
-    );
+  it("has thirty-six different ultimates, named differently in each language", () => {
+    for (const language of LANGUAGES) {
+      const names = everyUltimate().map((ultimate) => ultimate.name[language]);
 
-    expect(new Set(names).size).toBe(16);
-    expect(ULTIMATES.fire.earth.name.en).toBe("Meteor");
-    expect(ULTIMATES.earth.fire.name.en).toBe("Volcano");
+      expect(new Set(names).size).toBe(36);
+    }
+  });
+
+  it("unleashes the same ultimate whoever asks", () => {
+    for (const one of BEINGS) {
+      for (const other of BEINGS) {
+        expect(ultimateOf(one, other)).toBe(ultimateOf(other, one));
+      }
+    }
+  });
+
+  it("unleashes the right one for each kind of pair", () => {
+    expect(nameOf(light("fire"), dark("earth"))).toBe("Meteor");
+    expect(nameOf(light("earth"), dark("fire"))).toBe("Volcano");
+    expect(nameOf(light("fire"), light("earth"))).toBe("Glass Desert");
+    expect(nameOf(dark("fire"), dark("earth"))).toBe("Scorched Earth");
   });
 
   it("gives every role three skills", () => {

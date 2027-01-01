@@ -49,14 +49,10 @@ describe("duoOf", () => {
   const darkEarth = { affinity: "dark", element: "earth" } as const;
 
   it("puts the light draconoid's element first, whoever asks", () => {
-    expect(duoOf(lightFire, darkEarth)).toEqual({
-      dark: "earth",
-      light: "fire",
-    });
-    expect(duoOf(darkEarth, lightFire)).toEqual({
-      dark: "earth",
-      light: "fire",
-    });
+    const meteor = { dark: "earth", kind: "equilibrium", light: "fire" };
+
+    expect(duoOf(lightFire, darkEarth)).toEqual(meteor);
+    expect(duoOf(darkEarth, lightFire)).toEqual(meteor);
   });
 
   it("keeps order meaningful: light fire with dark earth is not dark fire with light earth", () => {
@@ -65,12 +61,32 @@ describe("duoOf", () => {
 
     expect(duoOf(darkFire, lightEarth)).toEqual({
       dark: "fire",
+      kind: "equilibrium",
       light: "earth",
     });
   });
 
-  it("unleashes nothing between two of the same affinity", () => {
-    expect(duoOf(lightFire, { affinity: "light", element: "air" })).toBeNull();
-    expect(duoOf(darkEarth, darkEarth)).toBeNull();
+  it("finds an excess between two lights and a deficit between two darks, in either order", () => {
+    const lightAir = { affinity: "light", element: "air" } as const;
+    const darkWater = { affinity: "dark", element: "water" } as const;
+
+    for (const duo of [
+      duoOf(lightFire, lightAir),
+      duoOf(lightAir, lightFire),
+    ]) {
+      expect(duo).toEqual({ kind: "excess", pair: "air-fire" });
+    }
+
+    for (const duo of [
+      duoOf(darkEarth, darkWater),
+      duoOf(darkWater, darkEarth),
+    ]) {
+      expect(duo).toEqual({ kind: "deficit", pair: "earth-water" });
+    }
+
+    expect(duoOf(darkEarth, darkEarth)).toEqual({
+      kind: "deficit",
+      pair: "earth-earth",
+    });
   });
 });
