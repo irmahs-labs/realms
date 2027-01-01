@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useLayoutEffect } from "react";
 import type { ReactNode } from "react";
 
-import { RealmsIcon } from "./components/app-icons";
+import { REALMS_ICON, RealmsIcon, realmIcon } from "./components/app-icons";
 import { Footer } from "./components/footer";
 import { Header } from "./components/header";
 import { RealmHeader } from "./components/realm-header";
@@ -63,6 +63,13 @@ const PageAt = ({ path }: { path: string }): ReactNode => {
     }
 
     openRealmTheme(realm?.ownTheme ? realm.slug : null);
+  }, [realm]);
+
+  // The browser tab shows the icon of the realm it is in
+  useEffect(() => {
+    document
+      .querySelector("link[rel=icon]")
+      ?.setAttribute("href", realm ? realmIcon(realm.slug) : REALMS_ICON);
   }, [realm]);
 
   // Once a realm's page is open, its other pages load while the browser
