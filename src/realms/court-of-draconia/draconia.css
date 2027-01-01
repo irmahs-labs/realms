@@ -296,7 +296,7 @@
   gap: 12px;
 }
 .court-picker button {
-  --symbol-size: 64px;
+  --symbol-size: min(100px, 100%);
   display: grid;
   justify-items: center;
   gap: 4px;
@@ -573,37 +573,6 @@
 .court-yours .plaque {
   width: min(100%, 340px);
 }
-.court-layers {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px 32px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.court-layers li {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-}
-.court-layers h3 {
-  margin: 0;
-  font-size: 26px;
-}
-.court-layers__art {
-  --avatar-size: 76px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 84px;
-}
-.court-layers__art .symbol + .symbol {
-  margin-left: -14px;
-}
-.court-layers__art .avatar + .avatar {
-  margin-left: -14px;
-}
-
 /* ── carving your draconoid ── */
 .maker {
   display: grid;
@@ -1115,9 +1084,6 @@
     max-height: 52dvh;
     margin-inline: auto;
   }
-  .court-layers {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .maker {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1147,12 +1113,8 @@
   .court-bond {
     min-height: 40px;
   }
-  .court-layers,
   .clash {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .court-layers__art {
-    height: auto;
   }
   .maker-roles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
