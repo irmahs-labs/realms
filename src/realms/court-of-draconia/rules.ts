@@ -3,7 +3,7 @@
  * hold it to. From the Elemental Magic System: a draconoid has a basic
  * magic role, an element, a light or dark affinity, and a tier of mastery.
  */
-/** In the order they are always listed; only the carved disc has its own. */
+/** In the order they are always listed, on the carved disc too. */
 export const ELEMENTS = ["earth", "water", "air", "fire"] as const;
 
 export type Element = (typeof ELEMENTS)[number];

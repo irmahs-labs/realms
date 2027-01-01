@@ -123,9 +123,6 @@ const FIRST_CHOICE: Omit<Choice, "affinity"> = {
   role: "wayfarer",
 };
 
-/** The disc's quarters, from the top left, as on the Court's own disc. */
-const DISC: readonly Element[] = ["air", "fire", "water", "earth"];
-
 /** A set of pressed-or-not buttons, under its name. */
 const Choices = <T extends string | number>({
   label,
@@ -353,7 +350,7 @@ const DraconoidMaker = () => {
         <Choices
           label={t.element}
           className="maker-disc"
-          options={DISC}
+          options={ELEMENTS}
           value={choice.element}
           onPick={(element) => pick({ element })}
         >

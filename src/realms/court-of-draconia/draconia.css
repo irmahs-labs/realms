@@ -702,16 +702,13 @@
   object-fit: cover;
   /* Darker until it is the one chosen */
   filter: saturate(0.8) brightness(0.5);
-  transition:
-    filter 0.3s,
-    transform 0.4s;
+  transition: filter 0.3s;
 }
 .maker-disc button:hover img {
   filter: none;
 }
 .maker-disc [aria-pressed="true"] img {
   filter: none;
-  transform: scale(1.07);
 }
 .maker-disc span {
   position: absolute;
