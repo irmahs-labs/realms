@@ -70,6 +70,8 @@ if (env.staticDir) {
 
     return next();
   });
+  // A page's address is a folder with its own index.html, the same page with
+  // its own link preview (src/previews.ts).
   app.use("*", serveStatic({ root }));
   app.get("*", serveStatic({ path: "index.html", root }));
 }
