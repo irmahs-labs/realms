@@ -1,5 +1,14 @@
 import type { Language } from "../../lib/language";
-import type { Affinity, Element, Role, Tier } from "./rules";
+import { duoOf } from "./rules";
+import type {
+  Affinity,
+  Being,
+  DuoKind,
+  Element,
+  Role,
+  SamePair,
+  Tier,
+} from "./rules";
 
 /** A line in each of the site's languages. */
 export type Words = Readonly<Record<Language, string>>;
@@ -306,71 +315,85 @@ export interface Ultimate {
 
 const u = (name: Words, effect: Words): Ultimate => ({ effect, name });
 
+/** What becomes of two draconoids together, by their affinities. */
+export const DUO_KIND_INFO: Readonly<
+  Record<DuoKind, { name: Words; about: Words }>
+> = {
+  deficit: {
+    about: w(
+      "Two dark draconoids together: not enough of something.",
+      "Deux draconoïdes d’ombre ensemble : il manque quelque chose."
+    ),
+    name: w("Deficit", "Déficit"),
+  },
+  equilibrium: {
+    about: w(
+      "Light needs dark to shine, just as dark needs light to become a shadow.",
+      "La lumière a besoin du noir pour briller, et le noir a besoin de la lumière pour devenir une ombre."
+    ),
+    name: w("Equilibrium", "Équilibre"),
+  },
+  excess: {
+    about: w(
+      "Two light draconoids together: too much of something.",
+      "Deux draconoïdes de lumière ensemble : il y a trop de quelque chose."
+    ),
+    name: w("Excess", "Excès"),
+  },
+};
+
 /**
- * The duo ultimates: a light draconoid and a dark one together unleash a
- * natural catastrophe, by the light one's element (first key) and the dark
- * one's (second).
+ * The sixteen ultimates of equilibrium, by the light draconoid's element
+ * (first key) and the dark one's (second).
  */
-export const ULTIMATES: Readonly<
+const EQUILIBRIUM: Readonly<
   Record<Element, Readonly<Record<Element, Ultimate>>>
 > = {
   air: {
     air: u(
       w("Tornado", "Tornade"),
       w(
-        "Gravity and wind meet cyclone and void in a towering funnel.",
-        "La gravité et le vent rencontrent le cyclone et le vide en un entonnoir gigantesque."
+        "Wind and a cyclone spin into a funnel.",
+        "Le vent et un cyclone tournent en entonnoir."
       )
     ),
     earth: u(
       w("Plague", "Peste"),
       w(
-        "Wind and smoke carry poison across the land.",
-        "Le vent et la fumée portent le poison à travers le pays."
+        "Wind and smoke spread poison.",
+        "Le vent et la fumée répandent le poison."
       )
     ),
     fire: u(
       w("Firestorm", "Tempête de feu"),
-      w(
-        "Wind and smoke feed combustion into a raging whirl of flame.",
-        "Le vent et la fumée nourrissent la combustion en un tourbillon de flammes déchaîné."
-      )
+      w("Wind makes the fire bigger.", "Le vent fait grandir le feu.")
     ),
     water: u(
       w("Monsoon", "Mousson"),
-      w(
-        "Wind brings endless torrents of dark rain.",
-        "Le vent apporte des torrents sans fin de pluie sombre."
-      )
+      w("Wind brings heavy rain.", "Le vent apporte de fortes pluies.")
     ),
   },
   earth: {
     air: u(
       w("Sandstorm", "Tempête de sable"),
       w(
-        "Cyclones whip sand into a blinding wall.",
-        "Les cyclones fouettent le sable en un mur aveuglant."
+        "Cyclones blow sand everywhere.",
+        "Des cyclones soufflent du sable partout."
       )
     ),
     earth: u(
       w("Earthquake", "Séisme"),
-      w(
-        "The ground splits and heaves; crystal and roots rise while metal and fossil crush below.",
-        "Le sol se fend et se soulève ; le cristal et les racines montent pendant que le métal et le fossile écrasent tout en dessous."
-      )
+      w("The ground shakes and splits open.", "Le sol tremble et s’ouvre.")
     ),
     fire: u(
       w("Volcano", "Volcan"),
-      w(
-        "Magma and combustion erupt through the land.",
-        "Le magma et la combustion jaillissent à travers la terre."
-      )
+      w("Magma erupts from the ground.", "Le magma jaillit du sol.")
     ),
     water: u(
       w("Mudslide", "Coulée de boue"),
       w(
-        "Mire turns sand and soil into a crushing flow of mud.",
-        "La fange change le sable et la terre en une coulée de boue écrasante."
+        "Mire turns the soil into sliding mud.",
+        "La fange change la terre en boue qui glisse."
       )
     ),
   },
@@ -378,62 +401,188 @@ export const ULTIMATES: Readonly<
     air: u(
       w("Thunderstorm", "Orage"),
       w(
-        "Lightning meets thunder, and the sky explodes.",
-        "La foudre rencontre le tonnerre, et le ciel explose."
+        "Lightning and thunder fill the sky.",
+        "La foudre et le tonnerre remplissent le ciel."
       )
     ),
     earth: u(
       w("Meteor", "Météore"),
-      w(
-        "Blazing plasma wrapped around metal falling from the sky.",
-        "Du plasma ardent enveloppe le métal qui tombe du ciel."
-      )
+      w("Burning metal falls from the sky.", "Du métal en feu tombe du ciel.")
     ),
     fire: u(
       w("Wildfire", "Feu de forêt"),
       w(
-        "An unstoppable blaze: lightning and heat ignite it, combustion and magma spread it.",
-        "Un brasier que rien n’arrête : la foudre et la chaleur l’allument, la combustion et le magma le propagent."
+        "Lightning starts a fire that spreads.",
+        "La foudre allume un feu qui se propage."
       )
     ),
     water: u(
       w("Drought", "Sécheresse"),
-      w(
-        "Heat dries out mire and blood, leaving nothing behind.",
-        "La chaleur assèche la fange et le sang, et ne laisse rien derrière elle."
-      )
+      w("Heat dries up all the water.", "La chaleur assèche toute l’eau.")
     ),
   },
   water: {
     air: u(
       w("Snowstorm", "Tempête de neige"),
       w(
-        "Snow and mist driven by cyclones and thunder.",
-        "La neige et la brume poussées par les cyclones et le tonnerre."
+        "Cyclones blow snow everywhere.",
+        "Des cyclones soufflent de la neige partout."
       )
     ),
     earth: u(
       w("Sinkhole", "Gouffre"),
       w(
-        "Water eats away the deep ground until it collapses.",
-        "L’eau ronge le sol profond jusqu’à ce qu’il s’effondre."
+        "Water wears away the ground until it caves in.",
+        "L’eau ronge le sol jusqu’à ce qu’il s’effondre."
       )
     ),
     fire: u(
       w("Geyser", "Geyser"),
       w(
-        "Snow and bubbles hit magma and explode into boiling steam.",
-        "La neige et les bulles frappent le magma et explosent en vapeur bouillante."
+        "Magma heats the water until it shoots up as steam.",
+        "Le magma chauffe l’eau jusqu’à ce qu’elle jaillisse en vapeur."
       )
     ),
     water: u(
       w("Hurricane", "Ouragan"),
       w(
-        "A massive water storm: waves, snow and mist driven against ice and mire.",
-        "Une immense tempête d’eau : vagues, neige et brume lancées contre la glace et la fange."
+        "Strong waves and ice spin into a huge storm.",
+        "De fortes vagues et de la glace tournent en une immense tempête."
       )
     ),
   },
+};
+
+/** The ten of excess, two light draconoids together. */
+const EXCESS: Readonly<Record<SamePair, Ultimate>> = {
+  "air-air": u(
+    w("Resonance", "Résonance"),
+    w(
+      "A sound gets so loud that everything shatters.",
+      "Un son devient si fort que tout se brise."
+    )
+  ),
+  "air-fire": u(
+    w("Solar Storm", "Tempête solaire"),
+    w(
+      "Plasma from the sun burns the sky.",
+      "Le plasma du soleil brûle le ciel."
+    )
+  ),
+  "earth-air": u(
+    w("Pollen Storm", "Tempête de pollen"),
+    w(
+      "Pollen and sand fill the air.",
+      "Le pollen et le sable remplissent l’air."
+    )
+  ),
+  "earth-earth": u(
+    w("Overgrowth", "Prolifération"),
+    w(
+      "Plants and crystals cover everything.",
+      "Les plantes et les cristaux recouvrent tout."
+    )
+  ),
+  "earth-fire": u(
+    w("Glass Desert", "Désert de verre"),
+    w(
+      "Lightning and heat melt the sand into glass.",
+      "La foudre et la chaleur fondent le sable en verre."
+    )
+  ),
+  "earth-water": u(
+    w("Green Tide", "Marée verte"),
+    w(
+      "Plants fill the water and choke it.",
+      "Les plantes remplissent l’eau et l’étouffent."
+    )
+  ),
+  "fire-fire": u(
+    w("Midnight Sun", "Soleil de minuit"),
+    w("The sun never sets.", "Le soleil ne se couche jamais.")
+  ),
+  "water-air": u(
+    w("Avalanche", "Avalanche"),
+    w(
+      "A loud sound brings the snow down.",
+      "Un grand bruit fait tomber la neige."
+    )
+  ),
+  "water-fire": u(
+    w("Great Flood", "Déluge"),
+    w(
+      "Heat melts all the snow at once.",
+      "La chaleur fond toute la neige d’un coup."
+    )
+  ),
+  "water-water": u(
+    w("Whiteout", "Jour blanc"),
+    w("Snow and mist hide everything.", "La neige et la brume cachent tout.")
+  ),
+};
+
+/** The ten of deficit, two dark draconoids together. */
+const DEFICIT: Readonly<Record<SamePair, Ultimate>> = {
+  "air-air": u(
+    w("Black Hole", "Trou noir"),
+    w(
+      "The void pulls everything in, even light.",
+      "Le vide aspire tout, même la lumière."
+    )
+  ),
+  "air-fire": u(
+    w("Eclipse", "Éclipse"),
+    w("The void blocks out the sun.", "Le vide cache le soleil.")
+  ),
+  "earth-air": u(
+    w("Abyss", "Abîme"),
+    w("The void takes the ground away.", "Le vide emporte le sol.")
+  ),
+  "earth-earth": u(
+    w("Extinction", "Extinction"),
+    w("Everything dies and turns to fossil.", "Tout meurt et devient fossile.")
+  ),
+  "earth-fire": u(
+    w("Scorched Earth", "Terre brûlée"),
+    w("Fire and poison kill the soil.", "Le feu et le poison tuent la terre.")
+  ),
+  "earth-water": u(
+    w("Dead Zone", "Zone morte"),
+    w(
+      "Poison takes the oxygen out of the water.",
+      "Le poison retire l’oxygène de l’eau."
+    )
+  ),
+  "fire-fire": u(
+    w("Dead Star", "Étoile morte"),
+    w(
+      "A star burns all its fuel and goes cold.",
+      "Une étoile brûle tout son combustible et refroidit."
+    )
+  ),
+  "water-air": u(
+    w("Lost Sea", "Mer perdue"),
+    w("The void empties the sea.", "Le vide assèche la mer.")
+  ),
+  "water-fire": u(
+    w("Last Ember", "Dernière braise"),
+    w("Ice puts out every fire.", "La glace éteint tous les feux.")
+  ),
+  "water-water": u(
+    w("Ice Age", "Ère glaciaire"),
+    w("Everything freezes.", "Tout gèle.")
+  ),
+};
+
+/** The ultimate two draconoids unleash together, whoever asks. */
+export const ultimateOf = (one: Being, other: Being): Ultimate => {
+  const duo = duoOf(one, other);
+
+  if (duo.kind === "equilibrium") {
+    return EQUILIBRIUM[duo.light][duo.dark];
+  }
+
+  return (duo.kind === "excess" ? EXCESS : DEFICIT)[duo.pair];
 };
 
 export type CourtId =
@@ -452,8 +601,15 @@ export interface CourtMember {
   season: Words | null;
   /** The element they wield; the queen and king wield light and dark themselves. */
   wields: Element | Affinity;
-  /** What kind of dragon they are and where from: it follows their name. */
-  being: Words;
+  /** What kind of dragon they are. */
+  kind: Words;
+  /** Where that kind of dragon comes from. */
+  home: Words;
+  /** The stone they are carved in. */
+  stone: Words;
+  /** Who they are close to, and who they clash with, as Irma painted them. */
+  friends: readonly CourtId[];
+  rival: CourtId;
   /** Where their name comes from. */
   nameMeaning: Words;
 }
@@ -465,11 +621,12 @@ export interface CourtMember {
  */
 export const COURT: readonly CourtMember[] = [
   {
-    being: w(
-      "is a faerie dragon, a fae from Northern Europe.",
-      "est un dragon féerique, une fée d’Europe du Nord."
-    ),
+    friends: ["tenebrus"],
+    home: w("Northern Europe", "Europe du Nord"),
     id: "ljosa",
+    kind: w("Fae dragon", "Dragon féerique"),
+    rival: "tenebrus",
+    stone: w("Ivory limestone", "Calcaire ivoire"),
     name: "Ljósa",
     nameMeaning: w(
       "From Old Norse ljós, light, the same root as the light elves (Ljósálfar).",
@@ -480,26 +637,28 @@ export const COURT: readonly CourtMember[] = [
     wields: "light",
   },
   {
-    being: w(
-      "is a dragon, a Draco from Western Europe.",
-      "est un dragon, un Draco d’Europe de l’Ouest."
-    ),
+    friends: ["ljosa"],
+    home: w("Western Europe", "Europe de l’Ouest"),
     id: "tenebrus",
+    kind: w("Draco", "Draco"),
+    rival: "ljosa",
+    stone: w("Black volcanic stone", "Pierre volcanique noire"),
     name: "Tenebrus",
     nameMeaning: w(
       "From Latin tenebrae, darkness, the same root as “tenebrous”.",
-      "Du latin tenebrae, l’obscurité, la même racine que « ténébreux »."
+      "Du latin tenebrae, l’obscurité, la même racine que « ténébreux »."
     ),
     season: null,
     title: w("King", "Roi"),
     wields: "dark",
   },
   {
-    being: w(
-      "is a drake, a Qilin from East Asia.",
-      "est un drake, un Qilin d’Asie de l’Est."
-    ),
+    friends: ["himani", "zarko"],
+    home: w("East Asia", "Asie de l’Est"),
     id: "chunlin",
+    kind: w("Qilin", "Qilin"),
+    rival: "ehecatl",
+    stone: w("Dark jade", "Jade sombre"),
     name: "Chunlin",
     nameMeaning: w(
       "From Chinese chun, spring, and lin, as in Qilin.",
@@ -510,11 +669,12 @@ export const COURT: readonly CourtMember[] = [
     wields: "earth",
   },
   {
-    being: w(
-      "is a wyvern, a Zilant from Eastern Europe.",
-      "est une vouivre, un Zilant d’Europe de l’Est."
-    ),
+    friends: ["chunlin", "ehecatl"],
+    home: w("Eastern Europe", "Europe de l’Est"),
     id: "zarko",
+    kind: w("Zilant, a wyvern", "Zilant, une vouivre"),
+    rival: "himani",
+    stone: w("Red jasper", "Jaspe rouge"),
     name: "Žarko",
     nameMeaning: w(
       "From South Slavic žar, embers, the same root as the Firebird (Zhar-ptitsa).",
@@ -525,11 +685,12 @@ export const COURT: readonly CourtMember[] = [
     wields: "fire",
   },
   {
-    being: w(
-      "is an amphiptere, a Quetzalcoatl from Mesoamerica.",
-      "est un amphiptère, un Quetzalcoatl de Mésoamérique."
-    ),
+    friends: ["himani", "zarko"],
+    home: w("Mesoamerica", "Mésoamérique"),
     id: "ehecatl",
+    kind: w("Quetzalcoatl, an amphiptere", "Quetzalcoatl, un amphiptère"),
+    rival: "chunlin",
+    stone: w("Honey onyx", "Onyx miel"),
     name: "Ehecatl",
     nameMeaning: w(
       "From Nahuatl ehecatl, wind, the name of the Aztec god of wind.",
@@ -540,11 +701,12 @@ export const COURT: readonly CourtMember[] = [
     wields: "air",
   },
   {
-    being: w(
-      "is a sea serpent, a Naga from South and Southeast Asia.",
-      "est un serpent de mer, un Naga d’Asie du Sud et du Sud-Est."
-    ),
+    friends: ["chunlin", "ehecatl"],
+    home: w("South and Southeast Asia", "Asie du Sud et du Sud-Est"),
     id: "himani",
+    kind: w("Naga, a sea serpent", "Naga, un serpent de mer"),
+    rival: "zarko",
+    stone: w("Lapis lazuli", "Lapis-lazuli"),
     name: "Himani",
     nameMeaning: w(
       "From Sanskrit hima, snow, the same root as the Himalayas.",

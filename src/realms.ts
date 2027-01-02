@@ -1,7 +1,6 @@
 import { createElement, lazy } from "react";
 import type { ComponentType } from "react";
 
-import { BookOfShadowsIcon, CourtOfDraconiaIcon } from "./components/app-icons";
 import type { Language } from "./lib/language";
 
 /** What every page screen is given: its own entry's name, for its heading. */
@@ -65,7 +64,6 @@ export interface Realm {
   blurb: Record<Language, string>;
   /** The card's filename, on its pill, with a real extension. */
   legend: string;
-  Icon: ComponentType;
   /** Its pages choose light or dark themselves, so their header has no toggle. */
   ownTheme?: boolean;
   /** Its own pages, the first at /<slug>. */
@@ -74,7 +72,6 @@ export interface Realm {
 
 export const REALMS: readonly Realm[] = [
   {
-    Icon: BookOfShadowsIcon,
     blurb: {
       en: "Your witch profile: the moon tonight, the Wheel of the Year, your birth chart and your numbers. Brew potions and write spells.",
       fr: "Votre profil de sorcière : la lune ce soir, la Roue de l’année, votre thème astral et vos nombres. Préparez des potions et écrivez des sorts.",
@@ -126,7 +123,6 @@ export const REALMS: readonly Realm[] = [
     slug: "book-of-shadows",
   },
   {
-    Icon: CourtOfDraconiaIcon,
     blurb: {
       en: "The dragon realm. Become a draconoid with an element, an affinity and a role, meet everyone else’s, and unleash duo ultimates.",
       fr: "Le royaume des dragons. Devenez draconoïde avec un élément, une affinité et un rôle, rencontrez ceux des autres, et déchaînez des ultimes en duo.",

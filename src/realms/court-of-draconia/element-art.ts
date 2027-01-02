@@ -25,7 +25,7 @@ export const ELEMENT_ART: ElementArt = {
   water: { dark: waterDark, light: waterLight },
 };
 
-/** The same carvings as the quarters of the maker's disc, the same for light and dark. */
+/** The quarters of the maker's disc, cut from the hub's stone island, the same for light and dark. */
 export const ELEMENT_QUARTERS: Readonly<Record<Element, string>> = {
   air: airQuarter,
   earth: earthQuarter,

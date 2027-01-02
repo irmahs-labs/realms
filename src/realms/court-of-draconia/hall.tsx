@@ -9,10 +9,10 @@ import { useConfirm } from "../../lib/use-confirm";
 import type { HallEntry } from "./api";
 import { Clash } from "./clash";
 import { DraconoidCard } from "./draconoid-card";
+import { ElementSymbol } from "./element-symbol";
 import { takeDown } from "./hall-api";
 import { AFFINITY_INFO, ELEMENT_INFO, bentElement } from "./magic";
-import { Medallion } from "./medallion";
-import { AFFINITIES, ELEMENTS, duoOf } from "./rules";
+import { AFFINITIES, ELEMENTS } from "./rules";
 import type { Affinity, Element } from "./rules";
 import { useHall, useSide } from "./use-hall";
 
@@ -32,11 +32,10 @@ const COPY = {
     sub: "Everyone’s draconoids, newest first.",
     takeDown: "Take down",
     takeDownSure: "Sure? Press again",
-    together: (yours: string, theirs: string, light: string, dark: string) =>
-      `${yours} and ${theirs}: ${light} with ${dark}.`,
+    together: (yours: string, theirs: string, one: string, other: string) =>
+      `${yours} and ${theirs}: ${one} with ${other}.`,
     title: "The hall",
-    unleash:
-      "Pick someone of the other affinity to unleash a duo ultimate with them.",
+    unleash: "Pick anyone to unleash a duo ultimate with them.",
   },
   fr: {
     affinityFilter: "Affinité",
@@ -53,11 +52,10 @@ const COPY = {
     sub: "Les draconoïdes de tout le monde, les plus récents d’abord.",
     takeDown: "Retirer",
     takeDownSure: "Sûr ? Appuyez encore",
-    together: (yours: string, theirs: string, light: string, dark: string) =>
-      `${yours} et ${theirs} : ${light} avec ${dark}.`,
+    together: (yours: string, theirs: string, one: string, other: string) =>
+      `${yours} et ${theirs} : ${one} avec ${other}.`,
     title: "La salle",
-    unleash:
-      "Choisissez quelqu’un de l’autre affinité pour déchaîner un ultime en duo.",
+    unleash: "Choisissez quelqu’un pour déchaîner un ultime en duo.",
   },
 };
 
@@ -110,24 +108,16 @@ const DuoResult = ({
 }) => {
   const language = useLanguage();
   const t = COPY[language];
-  const duo = duoOf(mine, theirs);
-
-  if (!duo) {
-    return null;
-  }
-
-  const [light, dark] =
-    mine.affinity === "light" ? [mine, theirs] : [theirs, mine];
 
   return (
     <div id="hall-duo-panel" className="hall-duo">
-      <Clash light={duo.light} dark={duo.dark} id="hall-duo">
+      <Clash one={mine} other={theirs} id="hall-duo">
         <p>
           {t.together(
             mine.name,
             theirs.name,
-            bentElement(light.element, "light", language).toLowerCase(),
-            bentElement(dark.element, "dark", language).toLowerCase()
+            bentElement(mine.element, mine.affinity, language).toLowerCase(),
+            bentElement(theirs.element, theirs.affinity, language).toLowerCase()
           )}
         </p>
       </Clash>
@@ -135,13 +125,19 @@ const DuoResult = ({
   );
 };
 
-/** Each element's carving, small, for its filter. */
-const ELEMENT_COINS = {
-  air: <Medallion element="air" />,
-  earth: <Medallion element="earth" />,
-  fire: <Medallion element="fire" />,
-  water: <Medallion element="water" />,
+/** Each element's symbol, for its filter. */
+const ELEMENT_SYMBOLS = {
+  air: <ElementSymbol of="air" />,
+  earth: <ElementSymbol of="earth" />,
+  fire: <ElementSymbol of="fire" />,
+  water: <ElementSymbol of="water" />,
 } satisfies Record<Element, ReactNode>;
+
+/** Light's and dark's, for theirs. */
+const AFFINITY_SYMBOLS = {
+  dark: <ElementSymbol of="dark" />,
+  light: <ElementSymbol of="light" />,
+} satisfies Record<Affinity, ReactNode>;
 
 /** Everyone's draconoids, and what yours unleashes with each. */
 const Hall = () => {
@@ -209,7 +205,7 @@ const Hall = () => {
       <ul className="hall-list">
         {shown.map((draconoid) => {
           const yours = draconoid.id === mine?.id;
-          const canDuo = Boolean(mine && !yours && duoOf(mine, draconoid));
+          const canDuo = mine !== null && !yours;
 
           return (
             <li key={draconoid.id}>
@@ -290,7 +286,7 @@ const Hall = () => {
             options={ELEMENTS}
             value={element}
             nameOf={(option) => ELEMENT_INFO[option].name[language]}
-            art={ELEMENT_COINS}
+            art={ELEMENT_SYMBOLS}
             onPick={setElement}
           />
           <FilterPicker
@@ -299,6 +295,7 @@ const Hall = () => {
             options={AFFINITIES}
             value={affinity}
             nameOf={(option) => AFFINITY_INFO[option].name[language]}
+            art={AFFINITY_SYMBOLS}
             onPick={setAffinity}
           />
         </div>

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import type { ReactNode } from "react";
 
 import { signInUrl } from "../../lib/account";
@@ -10,6 +10,7 @@ import { useConfirm } from "../../lib/use-confirm";
 import type { HallEntry } from "./api";
 import { Avatar } from "./avatar";
 import { ELEMENT_QUARTERS, STONE } from "./element-art";
+import { ElementSymbol } from "./element-symbol";
 import { letGoMine, saveMine } from "./hall-api";
 import {
   AFFINITY_INFO,
@@ -18,8 +19,8 @@ import {
   ROLE_INFO,
   TIER_INFO,
   TIER_REACH,
-  ULTIMATES,
   bentElement,
+  ultimateOf,
 } from "./magic";
 import { RoleSign } from "./role-sign";
 import {
@@ -122,9 +123,6 @@ const FIRST_CHOICE: Omit<Choice, "affinity"> = {
   role: "wayfarer",
 };
 
-/** The disc's quarters, from the top left, as on the Court's own disc. */
-const DISC: readonly Element[] = ["air", "fire", "water", "earth"];
-
 /** A set of pressed-or-not buttons, under its name. */
 const Choices = <T extends string | number>({
   label,
@@ -199,24 +197,28 @@ const Powers = ({ draconoid }: { draconoid: Draconoid }) => {
       </p>
 
       <h3 className="display maker-powers__title">{t.ultimates}</h3>
-      <p>{t.ultimatesLead(AFFINITY_INFO[them].of[language])}</p>
-      <ul className="maker-powers__list">
-        {ELEMENTS.map((partner) => {
-          const ultimate =
-            affinity === "light"
-              ? ULTIMATES[element][partner]
-              : ULTIMATES[partner][element];
-
-          return (
-            <li key={partner}>
-              <strong>{ultimate.name[language]}</strong>{" "}
-              <span className="maker-powers__mirror">
-                ({bentElement(partner, them, language)})
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      {AFFINITIES.map((partner) => (
+        <Fragment key={partner}>
+          <p>{t.ultimatesLead(AFFINITY_INFO[partner].of[language])}</p>
+          <ul className="maker-powers__list">
+            {ELEMENTS.map((theirs) => (
+              <li key={theirs}>
+                <strong>
+                  {
+                    ultimateOf(draconoid, {
+                      affinity: partner,
+                      element: theirs,
+                    }).name[language]
+                  }
+                </strong>{" "}
+                <span className="maker-powers__mirror">
+                  ({bentElement(theirs, partner, language)})
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      ))}
     </div>
   );
 };
@@ -352,7 +354,7 @@ const DraconoidMaker = () => {
         <Choices
           label={t.element}
           className="maker-disc"
-          options={DISC}
+          options={ELEMENTS}
           value={choice.element}
           onPick={(element) => pick({ element })}
         >
@@ -373,6 +375,7 @@ const DraconoidMaker = () => {
         >
           {(affinity) => (
             <>
+              <ElementSymbol of={affinity} />
               <span className="display maker-sides__name">
                 {AFFINITY_INFO[affinity].name[language]}
               </span>
