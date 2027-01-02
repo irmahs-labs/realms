@@ -2,6 +2,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 import { APP_NAME } from "./src/lib/brand.ts";
+import { linkPreviews } from "./src/lib/link-preview.ts";
+import { PREVIEWS } from "./src/previews.ts";
 import { packPronunciations } from "./src/realms/book-of-shadows/spell-creator/pronunciations.ts";
 
 const PRONUNCIATIONS = "virtual:pronunciations";
@@ -23,6 +25,8 @@ export default defineConfig({
         order: "pre",
       },
     },
+    // Each realm page's own HTML, with its own link preview
+    linkPreviews(PREVIEWS),
     // Spell Creator's dictionary, packed from the CMU Pronouncing Dictionary
     // at build time. Only Spell Creator imports it, so it loads with that page.
     {
